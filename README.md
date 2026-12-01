@@ -1,6 +1,6 @@
-# Innowell Technologies Agentic AI HRMS Portal
+# AI HRMS Portal
 
-A full-stack enterprise **Human Resource Management System (HRMS)** built for Innowell Technologies enterprise use case with **Google Gemini 3.7 Flash API** ultra-fast integration, **Role-Based Access Control (RBAC)**, **Strict Row-Level Isolation**, and a modern SaaS dashboard UI.
+A full-stack enterprise **AI Human Resource Management System (AI HRMS Portal)** built with **React, Bootstrap 5, Recharts, Python, FastAPI, LangChain, LangGraph, RAG (ChromaDB), OpenAI/Gemini LLMs, and MySQL**, featuring **Role-Based Access Control (RBAC)**, **Strict Row-Level Isolation**, and a Light/Dark SaaS Workspace UI.
 
 ---
 
@@ -14,7 +14,7 @@ A full-stack enterprise **Human Resource Management System (HRMS)** built for In
    - **Employees (`ravi@innowell.com`, `teja@innowell.com`, `priya@innowell.com`, `suchi@innowell.com`)**: Company directory access, personal profile, live leave quotas, 1-click AI leave applications, support tickets, and meeting scheduler.
 
 2. **Ultra-Fast Agentic AI Workflows (Powered by Google Gemini 3.7 Flash)**
-   - **Innowell AI Assistant (Embedded Chatbot)**: High-speed conversational AI assistant powered by Gemini 3.7 Flash with instant date calculation, holiday interception, and fallback engine.
+   - **AI HRMS Portal Assistant (Embedded Chatbot)**: High-speed conversational AI assistant powered by LangGraph & Policy RAG with instant date calculation, holiday interception, and fallback engine.
    - **Smart Holiday & Weekend Detection**: Real-time detection of **all Sundays**, **2nd and 4th Saturdays**, and **Official Gazetted Holidays** with cheerful emoji suggestions (`🎉 Woohoo! [Date] is already a holiday! 🏖️`).
    - **Agentic Leave Management**: Evaluates eligibility against annual and monthly quotas (1 leave/month) and auto-drafts formal leave application reasons for HR review.
    - **HR Review Copilot**: Generates polite, policy-aligned approval or rejection remarks.

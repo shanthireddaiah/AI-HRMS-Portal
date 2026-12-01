@@ -5,11 +5,9 @@ const getDefaultApiBase = () => {
   }
   if (typeof window !== 'undefined' && window.location) {
     const host = window.location.hostname || 'localhost';
-    // Local development and LAN access
     if (host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.') || host.startsWith('172.')) {
       return `http://${host}:8000/api`;
     }
-    // Production domain with reverse proxy
     if (window.location.origin && !window.location.port) {
       return `${window.location.origin}/api`;
     }
@@ -31,11 +29,21 @@ export function setAuthToken(token) {
   }
 }
 
+function buildTargetUrl(endpoint) {
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  if (API_BASE.startsWith('http')) {
+    return API_BASE.endsWith('/api') ? `${API_BASE}${cleanEndpoint}` : `${API_BASE}/api${cleanEndpoint}`;
+  }
+  return `/api${cleanEndpoint}`;
+}
+
 export async function apiFetch(endpoint, options = {}) {
   const token = getAuthToken();
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
   const headers = {
-    'Content-Type': 'application/json',
-    ...(options.headers || {})
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(options.headers || {}),
   };
 
   if (token) {
@@ -44,31 +52,16 @@ export async function apiFetch(endpoint, options = {}) {
 
   let response;
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  let targetUrl = API_BASE.startsWith('http') 
-    ? (API_BASE.endsWith('/api') ? `${API_BASE}${cleanEndpoint}` : `${API_BASE}/api${cleanEndpoint}`)
-    : `/api${cleanEndpoint}`;
+  const targetUrl = buildTargetUrl(cleanEndpoint);
 
   try {
-    response = await fetch(targetUrl, {
-      ...options,
-      headers
-    });
+    response = await fetch(targetUrl, { ...options, headers });
   } catch (err) {
-    // Local fallback to direct 127.0.0.1:8000
     try {
-      const fallbackUrl = `http://127.0.0.1:8000/api${cleanEndpoint}`;
-      response = await fetch(fallbackUrl, {
-        ...options,
-        headers
-      });
+      response = await fetch(`http://127.0.0.1:8000/api${cleanEndpoint}`, { ...options, headers });
     } catch (fallbackErr) {
-      // Relative proxy fallback
       try {
-        const proxyUrl = `/api${cleanEndpoint}`;
-        response = await fetch(proxyUrl, {
-          ...options,
-          headers
-        });
+        response = await fetch(`/api${cleanEndpoint}`, { ...options, headers });
       } catch (proxyErr) {
         throw new Error(`Backend server unreachable at ${targetUrl}. Please ensure the backend is running on port 8000.`);
       }
@@ -76,7 +69,6 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   if (response.status === 401) {
-    // Session expired or unauthenticated
     setAuthToken('');
     if (window.location.pathname !== '/login' && window.location.pathname !== '/signup') {
       window.location.href = '/login';
@@ -99,4 +91,24 @@ export async function apiFetch(endpoint, options = {}) {
     throw new Error(data.detail || `An API error occurred (${response.status})`);
   }
   return data;
+}
+
+export async function apiDownloadBlob(endpoint, filename) {
+  const token = getAuthToken();
+  const targetUrl = buildTargetUrl(endpoint);
+  const res = await fetch(targetUrl, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new Error(`Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
 }

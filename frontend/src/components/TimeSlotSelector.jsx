@@ -39,7 +39,7 @@ export default function TimeSlotSelector({ date, duration, period, attendeeId, s
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
         <label style={{ fontSize: '0.86rem', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Clock size={16} color="#3B82F6" />
-          <span>Select Time Slot & Check Availability</span>
+          <span>Pick a Free Time</span>
         </label>
 
         {/* Time Period Filter Tabs (Requirement #6) */}
@@ -121,23 +121,23 @@ export default function TimeSlotSelector({ date, duration, period, attendeeId, s
               cursor: 'pointer'
             }}
           >
-            Custom (Full Day)
+            All Day
           </button>
         </div>
       </div>
 
       {/* Period Description Badge */}
       <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', marginBottom: '12px' }}>
-        {activePeriod === 'morning' && 'Showing Morning slots (8:00 AM – 12:00 PM IST)'}
-        {activePeriod === 'afternoon' && 'Showing Afternoon slots (12:00 PM – 4:00 PM IST)'}
-        {activePeriod === 'evening' && 'Showing Evening slots (4:00 PM – 7:00 PM IST)'}
-        {activePeriod === 'all' && 'Showing all working hours (8:00 AM – 7:00 PM IST)'}
+        {activePeriod === 'morning' && 'Morning times (8:00 AM – 12:00 PM)'}
+        {activePeriod === 'afternoon' && 'Afternoon times (12:00 PM – 4:00 PM)'}
+        {activePeriod === 'evening' && 'Evening times (4:00 PM – 7:00 PM)'}
+        {activePeriod === 'all' && 'All day times (8:00 AM – 7:00 PM)'}
       </div>
 
       {/* Loading & Slot Grid */}
       {loading ? (
         <div style={{ padding: '24px', textAlign: 'center', fontSize: '0.84rem', color: 'var(--color-secondary-text)', backgroundColor: '#F8FAFC', borderRadius: 'var(--radius-md)' }}>
-          Checking employee calendar availability...
+          Checking free times...
         </div>
       ) : error ? (
         <div style={{ padding: '12px 14px', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', borderRadius: 'var(--radius-md)', fontSize: '0.84rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -146,7 +146,7 @@ export default function TimeSlotSelector({ date, duration, period, attendeeId, s
         </div>
       ) : slots.length === 0 ? (
         <div style={{ padding: '20px', textAlign: 'center', fontSize: '0.84rem', color: 'var(--color-secondary-text)', backgroundColor: '#F8FAFC', borderRadius: 'var(--radius-md)' }}>
-          No time slots found for the selected period. Try choosing another period or date.
+          No times left for this part of the day. Try another time or date.
         </div>
       ) : (
         /* Requirement #7: Available vs Busy Slots Grid */
@@ -193,7 +193,7 @@ export default function TimeSlotSelector({ date, duration, period, attendeeId, s
                     <span>{slot.start_time} – {slot.end_time}</span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: isAvailable ? '#059669' : '#DC2626', marginTop: '2px', fontWeight: 500 }}>
-                    {isAvailable ? 'Available' : 'Busy (Conflict)'}
+                    {isAvailable ? 'Free' : 'Busy'}
                   </div>
                 </div>
               </button>

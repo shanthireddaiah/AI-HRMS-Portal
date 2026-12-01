@@ -165,9 +165,9 @@ export default function TicketDesk() {
       {/* Top Action Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Intelligent Support Ticket Desk</h2>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Help & Support Desk</h2>
           <p style={{ fontSize: '0.86rem', color: 'var(--color-secondary-text)' }}>
-            Describe your workplace or technical issue. Gemini AI automatically classifies severity, category, and resolution path.
+            Tell us your issue. We will send it to the right team and share a quick fix.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -176,7 +176,7 @@ export default function TicketDesk() {
             disabled={loading}
             onClick={fetchTickets}
             style={{ height: '38px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px' }}
-            title="Refresh Support Tickets"
+            title="Refresh Help Requests"
           >
             <RotateCw size={15} style={{ animation: loading ? 'spin 1s linear infinite' : 'none' }} />
             <span>Refresh</span>
@@ -184,7 +184,7 @@ export default function TicketDesk() {
 
           <button className="btn btn-primary" onClick={() => setModalOpen(true)}>
             <Plus size={16} />
-            <span>Raise New Support Ticket</span>
+            <span>Ask for Help</span>
           </button>
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function TicketDesk() {
         <div className="card-header-row">
           <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <LifeBuoy size={18} color="#3B82F6" />
-            <span>Support Tickets Overview</span>
+            <span>All Help Requests</span>
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -310,18 +310,18 @@ export default function TicketDesk() {
         <div className="modal-overlay" onClick={() => setModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px', width: '90%' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Raise New Support Ticket</h3>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Ask for Help</h3>
               <X size={20} style={{ cursor: 'pointer' }} onClick={() => setModalOpen(false)} />
             </div>
 
             <form onSubmit={handleCreateTicket}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
-                <label>Issue Description (Natural Language)</label>
+                <label>What do you need help with?</label>
                 <textarea
                   className="form-textarea"
                   rows={4}
                   required
-                  placeholder="e.g. My VPN disconnects every 20 minutes while connected to internal network..."
+                  placeholder="e.g. My office Wi-Fi or VPN keeps disconnecting..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
@@ -331,7 +331,7 @@ export default function TicketDesk() {
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Paperclip size={14} /> Attach Screenshot or PDF Document
+                    <Paperclip size={14} /> Add Photo or PDF
                   </span>
                   <span style={{ fontSize: '0.74rem', color: 'var(--color-secondary-text)', fontWeight: 400 }}>(Optional)</span>
                 </label>
@@ -409,7 +409,7 @@ export default function TicketDesk() {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-primary)', fontWeight: 600, marginBottom: '4px' }}>
                   <Sparkles size={16} />
-                  <span>Gemini AI High-Accuracy Ticket Triage</span>
+                  <span>Smart Issue Sorting</span>
                 </div>
                 {description.trim().length > 5 ? (
                   <div style={{ color: 'var(--color-heading)', fontSize: '0.8rem' }}>
@@ -421,7 +421,7 @@ export default function TicketDesk() {
                   </div>
                 ) : (
                   <div style={{ color: 'var(--color-secondary-text)', fontSize: '0.78rem' }}>
-                    Type your issue above. Gemini AI will automatically extract root cause and route to the correct team.
+                    Describe your problem above. AI will automatically pick the right team and suggest a quick fix.
                   </div>
                 )}
               </div>
@@ -431,7 +431,7 @@ export default function TicketDesk() {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Submitting with AI Triage...' : 'Submit Ticket'}
+                  {submitting ? 'Submitting...' : 'Submit Ticket'}
                 </button>
               </div>
             </form>
@@ -478,7 +478,7 @@ export default function TicketDesk() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CheckCircle2 size={20} color="#16A34A" />
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: '#0F172A' }}>
-                  Ticket #TK-{submittedTicketPopup.id} Submitted Successfully
+                  Request #TK-{submittedTicketPopup.id} Sent
                 </h3>
               </div>
 
@@ -527,7 +527,7 @@ export default function TicketDesk() {
               <Sparkles size={18} color="#2563EB" style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
                 <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', textTransform: 'uppercase', marginBottom: '2px' }}>
-                  AI Suggestion (Quick Resolution)
+                  Quick Fix Tip
                 </div>
                 <div style={{ fontSize: '0.86rem', color: '#1E293B', fontWeight: 500, lineHeight: 1.45 }}>
                   {submittedTicketPopup.ai_explanation || submittedTicketPopup.ai_summary || "Ticket received and assigned to support team."}
@@ -572,7 +572,7 @@ export default function TicketDesk() {
           <div className="modal-card" style={{ maxWidth: '520px', width: '90%' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 600, margin: 0 }}>
-                Manage Ticket #TK-{selectedTicket.id}
+                Update Request #TK-{selectedTicket.id}
               </h3>
               <X size={20} style={{ cursor: 'pointer', color: 'var(--color-secondary-text)' }} onClick={() => setEditModalOpen(false)} />
             </div>
@@ -616,10 +616,10 @@ export default function TicketDesk() {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-primary)', fontWeight: 600, fontSize: '0.86rem', marginBottom: '6px' }}>
                 <Sparkles size={16} />
-                <span>Gemini AI Issue Explanation & Diagnosis</span>
+                <span>Suggested Fix</span>
               </div>
               <div style={{ fontSize: '0.83rem', color: 'var(--color-heading)', lineHeight: 1.45 }}>
-                {selectedTicket.ai_explanation || selectedTicket.ai_summary || 'Gemini AI has analyzed the ticket details and provided resolution guidance.'}
+                {selectedTicket.ai_explanation || selectedTicket.ai_summary || 'Here is a suggested fix for this request.'}
               </div>
             </div>
 
@@ -627,13 +627,13 @@ export default function TicketDesk() {
               {/* Optional Issue Resolution Explanation / Fix Remarks */}
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ fontWeight: 600, fontSize: '0.86rem', display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Issue Resolution Explanation / Fix Remarks</span>
+                  <span>How Was This Fixed?</span>
                   <span style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', fontWeight: 400 }}>(Optional)</span>
                 </label>
                 <textarea
                   className="form-textarea"
                   rows={3}
-                  placeholder="Optional: Enter how the issue was fixed/resolved (e.g. Reset VPN credentials on server & reinstalled SSL certs)..."
+                  placeholder="Write a short note on how you fixed this..."
                   value={resolutionRemarks}
                   onChange={(e) => setResolutionRemarks(e.target.value)}
                 />
@@ -641,7 +641,7 @@ export default function TicketDesk() {
 
               {/* Status Update Dropdown */}
               <div className="form-group" style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Select New Ticket Status</label>
+                <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Change Status</label>
                 <select
                   className="form-select"
                   value={newStatus}
@@ -660,7 +660,7 @@ export default function TicketDesk() {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={savingStatus}>
-                  {savingStatus ? 'Saving Status...' : 'Save & Update Ticket'}
+                  {savingStatus ? 'Saving...' : 'Save Status'}
                 </button>
               </div>
             </form>

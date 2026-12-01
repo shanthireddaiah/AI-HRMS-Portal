@@ -26,7 +26,7 @@ export default function MeetingConfirmationModal({ meetingDetails, onConfirm, on
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Video size={22} color="#2563EB" />
             <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--color-heading)' }}>
-              Confirm Meeting Details
+              Confirm Meeting
             </h3>
           </div>
           <XCircle size={20} style={{ cursor: 'pointer', color: 'var(--color-secondary-text)' }} onClick={onBack} />
@@ -36,7 +36,7 @@ export default function MeetingConfirmationModal({ meetingDetails, onConfirm, on
         <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', padding: '12px 14px', borderRadius: 'var(--radius-md)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Video size={20} color="#2563EB" />
           <div style={{ fontSize: '0.84rem', color: '#1E40AF' }}>
-            An actual <strong>Microsoft Teams Online Meeting</strong> will be created via Microsoft Graph API and added to calendar.
+            A <strong>Microsoft Teams</strong> meeting link will be made and added to the calendar.
           </div>
         </div>
 
@@ -44,12 +44,12 @@ export default function MeetingConfirmationModal({ meetingDetails, onConfirm, on
         <div style={{ backgroundColor: '#F8FAFC', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.88rem', marginBottom: '24px' }}>
           
           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>
-            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Subject:</span>
-            <strong style={{ color: 'var(--color-heading)' }}>{subject || 'AI Project Discussion'}</strong>
+            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Topic:</span>
+            <strong style={{ color: 'var(--color-heading)' }}>{subject || 'Team Meeting'}</strong>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>
-            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Employee:</span>
+            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>With:</span>
             <strong style={{ color: 'var(--color-heading)' }}>{employee ? employee.name : 'Selected Employee'}</strong>
           </div>
 
@@ -64,17 +64,17 @@ export default function MeetingConfirmationModal({ meetingDetails, onConfirm, on
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>
-            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Time Slot:</span>
+            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Time:</span>
             <strong style={{ color: '#059669' }}>{slot ? `${slot.start_time} – ${slot.end_time} IST` : '2:00 PM – 2:30 PM IST'}</strong>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>
-            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Duration:</span>
+            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Length:</span>
             <strong style={{ color: 'var(--color-heading)' }}>{duration} minutes</strong>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>Meeting Type:</span>
+            <span style={{ color: 'var(--color-secondary-text)', fontWeight: 500 }}>App:</span>
             <span className="tag-chip tag-primary" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
               {meetingProvider || 'Microsoft Teams'}
             </span>
@@ -96,7 +96,7 @@ export default function MeetingConfirmationModal({ meetingDetails, onConfirm, on
             style={{ padding: '10px 20px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <Video size={18} />
-            <span>{submitting ? 'Creating Teams Meeting...' : 'Create Teams Meeting'}</span>
+            <span>{submitting ? 'Booking Meeting...' : 'Book Meeting'}</span>
           </button>
         </div>
 

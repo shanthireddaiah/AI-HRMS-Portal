@@ -43,14 +43,14 @@ export default function ProfileSettings() {
         <div className="card-header-row">
           <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <User size={18} color="#3B82F6" />
-            <span>Personal Information (Self-Service Editable)</span>
+            <span>My Details</span>
           </h3>
         </div>
 
         {savedSuccess && (
           <div style={{ backgroundColor: 'var(--color-success-tint)', color: 'var(--color-success)', padding: '10px 14px', borderRadius: 'var(--radius-md)', fontSize: '0.86rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Check size={16} />
-            <span>Personal details updated successfully!</span>
+            <span>Your details have been saved!</span>
           </div>
         )}
 
@@ -68,7 +68,7 @@ export default function ProfileSettings() {
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label style={{ fontWeight: 600, fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Mail size={14} color="var(--color-primary)" />
-              <span>Company Email ID (Read-Only)</span>
+              <span>Work Email (Cannot Change)</span>
             </label>
             <div style={{ position: 'relative' }}>
               <input
@@ -82,7 +82,7 @@ export default function ProfileSettings() {
               <Lock size={16} color="#94A3B8" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }} />
             </div>
             <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: '3px' }}>
-              🔒 Official Company Email ID ({user?.email}). Non-editable.
+              🔒 This is your work email ({user?.email}) and cannot be changed.
             </div>
           </div>
 
@@ -97,7 +97,7 @@ export default function ProfileSettings() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Residential Address</label>
+            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Home Address</label>
             <textarea
               className="form-textarea"
               rows={2}
@@ -108,7 +108,7 @@ export default function ProfileSettings() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Technical Domain / Specialization</label>
+            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Department / Team</label>
             <input
               type="text"
               className="form-input"
@@ -118,7 +118,7 @@ export default function ProfileSettings() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Highest Education</label>
+            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Education</label>
             <input
               type="text"
               className="form-input"
@@ -128,7 +128,7 @@ export default function ProfileSettings() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Prior Industry Experience</label>
+            <label style={{ fontWeight: 600, fontSize: '0.86rem' }}>Past Work Experience</label>
             <input
               type="text"
               className="form-input"
@@ -138,7 +138,7 @@ export default function ProfileSettings() {
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={saving} style={{ marginTop: '8px' }}>
-            {saving ? 'Saving...' : 'Update Personal Details'}
+            {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </form>
       </div>
@@ -148,37 +148,37 @@ export default function ProfileSettings() {
         <div className="card-header-row">
           <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Briefcase size={18} color="#3B82F6" />
-            <span>Professional Profile (HR / Manager Managed)</span>
+            <span>Job Details</span>
           </h3>
           <span style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Lock size={12} /> Read-Only to Employee
+            <Lock size={12} /> Set by HR / Manager
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '0.88rem' }}>
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Assigned Project</div>
-            <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--color-heading)' }}>{user?.assigned_project || 'Innowell Mobility Cloud Platform'}</div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Project</div>
+            <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--color-heading)' }}>{user?.assigned_project || 'AI HRMS Portal Cloud Platform'}</div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Assigned Manager</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Manager</div>
               <div style={{ fontWeight: 600 }}>{user?.manager_name || 'Kannan'}</div>
             </div>
             <div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Employment Type</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Job Type</div>
               <div style={{ marginTop: '4px' }}><StatusChip status={user?.employment_type || 'full-time'} /></div>
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Domain</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Department</div>
               <div style={{ fontWeight: 600 }}>{user?.domain || 'Software Engineering'}</div>
             </div>
             <div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Tenure Start Date</div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Joining Date</div>
               <div style={{ fontWeight: 600 }}>{user?.tenure_start_date || '2023-01-15'}</div>
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function ProfileSettings() {
           </div>
 
           <div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Prior Industry Experience</div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Past Experience</div>
             <div style={{ fontWeight: 500 }}>{user?.previous_experience || '5+ years in Enterprise Software & Cloud Technology'}</div>
           </div>
         </div>

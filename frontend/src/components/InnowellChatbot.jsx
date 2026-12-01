@@ -12,7 +12,7 @@ export default function InnowellChatbot({ isOpen, onClose }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: `Hello ${user?.name || 'there'}! I am your Innowell HR Assistant. How can I help you today?`
+      text: `Hello ${user?.name || 'there'}! I am your AI HR Helper. How can I help you today?`
     }
   ]);
   const [inputMsg, setInputMsg] = useState('');
@@ -25,11 +25,11 @@ export default function InnowellChatbot({ isOpen, onClose }) {
   const quickActions = [
     { label: "Apply Leave", text: "I want to apply leave" },
     { label: "Leave Balance", text: "How many leaves do I have?" },
-    { label: "Raise IT Ticket", text: "I want to raise a support ticket" },
-    { label: "My Tickets", text: "Show my tickets" },
-    { label: "Schedule Meeting", text: "Schedule a meeting" },
+    { label: "Ask for Help", text: "I want to raise a support ticket" },
+    { label: "My Requests", text: "Show my tickets" },
+    { label: "Book Meeting", text: "Schedule a meeting" },
     { label: "Attendance", text: "Show my attendance" },
-    { label: "Payslip", text: "Show my payslip" },
+    { label: "My Salary", text: "Show my payslip" },
     { label: "Holidays", text: "What are the holidays this month?" }
   ];
 
@@ -202,8 +202,8 @@ export default function InnowellChatbot({ isOpen, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Sparkles size={20} />
           <div>
-            <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>Innowell HR Assistant</div>
-            <div style={{ fontSize: '0.72rem', opacity: 0.88 }}>Enterprise AI Copilot (Gemini Flash)</div>
+            <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>AI HR Helper</div>
+            <div style={{ fontSize: '0.72rem', opacity: 0.88 }}>Ask questions or do quick HR tasks</div>
           </div>
         </div>
         <button
@@ -589,7 +589,7 @@ export default function InnowellChatbot({ isOpen, onClose }) {
         {loading && (
           <div className="chat-bubble assistant" style={{ color: 'var(--color-secondary-text)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem' }}>
             <Sparkles size={16} className="animate-spin" color="var(--color-primary)" />
-            <span>Innowell AI is processing...</span>
+            <span>Thinking...</span>
           </div>
         )}
         <div ref={chatEndRef} />
@@ -675,7 +675,7 @@ export default function InnowellChatbot({ isOpen, onClose }) {
         <input
           type="text"
           className="chat-input"
-          placeholder="Ask Innowell AI anything (e.g. 'I need leave tomorrow', 'Midfit credentials', or 'Raise IT ticket')..."
+          placeholder="Ask anything (e.g. 'I need leave tomorrow', 'My leave balance', or 'Raise a help ticket')..."
           value={inputMsg}
           onChange={(e) => setInputMsg(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}

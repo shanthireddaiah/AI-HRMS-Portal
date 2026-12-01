@@ -49,10 +49,11 @@ export default function EmployeeDirectory() {
               <Search size={18} color="var(--color-secondary-text)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
               <input
                 type="text"
-                placeholder="Search employee name or email..."
+                className="form-input"
+                placeholder="Search by name or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                style={{ width: '100%', paddingLeft: '38px', paddingRight: '12px', height: '40px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', fontSize: '0.9rem' }}
+                style={{ width: '100%', paddingLeft: '38px', paddingRight: '12px', height: '40px', fontSize: '0.9rem' }}
               />
             </div>
           </div>
@@ -60,25 +61,27 @@ export default function EmployeeDirectory() {
           {/* Center: Dropdown Filters */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <select
+              className="form-select"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', fontSize: '0.86rem', backgroundColor: '#FFFFFF' }}
+              style={{ width: 'auto', padding: '8px 12px', fontSize: '0.86rem' }}
             >
-              <option value="">All Employment Types</option>
+              <option value="">All Job Types</option>
               <option value="full-time">Full-Time</option>
               <option value="internship">Internship</option>
             </select>
 
             <select
+              className="form-select"
               value={domainFilter}
               onChange={(e) => setDomainFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', fontSize: '0.86rem', backgroundColor: '#FFFFFF' }}
+              style={{ width: 'auto', padding: '8px 12px', fontSize: '0.86rem' }}
             >
-              <option value="">All Domains</option>
+              <option value="">All Teams</option>
               <option value="Software Engineering">Software Engineering</option>
-              <option value="AI & Robotics">AI & Robotics</option>
-              <option value="Automotive Systems">Automotive Systems</option>
-              <option value="Human Resources">Human Resources</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+              <option value="DevSecOps & Platform">DevSecOps & Platform</option>
+              <option value="People Operations">People Operations</option>
             </select>
           </div>
 
@@ -91,7 +94,7 @@ export default function EmployeeDirectory() {
                 gap: '6px',
                 padding: '8px 14px',
                 border: 'none',
-                backgroundColor: viewMode === 'card' ? 'var(--color-primary-tint)' : '#FFFFFF',
+                backgroundColor: viewMode === 'card' ? 'var(--color-primary-tint)' : 'var(--color-background)',
                 color: viewMode === 'card' ? 'var(--color-primary)' : 'var(--color-secondary-text)',
                 fontWeight: viewMode === 'card' ? 600 : 400,
                 cursor: 'pointer',
@@ -110,7 +113,7 @@ export default function EmployeeDirectory() {
                 padding: '8px 14px',
                 border: 'none',
                 borderLeft: '1px solid var(--color-card-border)',
-                backgroundColor: viewMode === 'list' ? 'var(--color-primary-tint)' : '#FFFFFF',
+                backgroundColor: viewMode === 'list' ? 'var(--color-primary-tint)' : 'var(--color-background)',
                 color: viewMode === 'list' ? 'var(--color-primary)' : 'var(--color-secondary-text)',
                 fontWeight: viewMode === 'list' ? 600 : 400,
                 cursor: 'pointer',
@@ -129,7 +132,7 @@ export default function EmployeeDirectory() {
       {/* Directory Content */}
       {loading ? (
         <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-secondary-text)' }}>
-          Loading directory...
+          Loading team list...
         </div>
       ) : viewMode === 'card' ? (
         <CardView data={employees} />

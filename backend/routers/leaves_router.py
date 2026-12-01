@@ -300,10 +300,15 @@ def list_leave_requests(
         query = query.filter(models.LeaveRequest.status == status_filter)
 
     requests = query.order_by(models.LeaveRequest.created_at.desc()).all()
+    user_ids = {r.user_id for r in requests}
+    lt_ids = {r.leave_type_id for r in requests}
+    user_map = {u.id: u for u in db.query(models.User).filter(models.User.id.in_(user_ids)).all()} if user_ids else {}
+    lt_map = {lt.id: lt for lt in db.query(models.LeaveType).filter(models.LeaveType.id.in_(lt_ids)).all()} if lt_ids else {}
+
     results = []
     for r in requests:
-        u = db.query(models.User).filter(models.User.id == r.user_id).first()
-        lt = db.query(models.LeaveType).filter(models.LeaveType.id == r.leave_type_id).first()
+        u = user_map.get(r.user_id)
+        lt = lt_map.get(r.leave_type_id)
         results.append(schemas.LeaveRequestOut(
             id=r.id,
             user_id=r.user_id,
@@ -374,11 +379,21 @@ def review_leave_request(
         if lb:
             lb.remaining_days = max(0.0, lb.remaining_days - req.days_requested)
 
+    lt = db.query(models.LeaveType).filter(models.LeaveType.id == req.leave_type_id).first()
+    db.add(models.Notification(
+        user_id=req.user_id,
+        title=f"Leave Request {payload.status.value.title()}",
+        message=payload.hr_reason or f"Your {req.days_requested} day(s) {lt.name if lt else 'Leave'} request was {payload.status.value} by {current_user.name}.",
+        category="leave",
+        priority="info" if payload.status == models.LeaveStatusEnum.APPROVED else "warning",
+        link_tab="leaves",
+        created_by=current_user.id
+    ))
+
     db.commit()
     db.refresh(req)
 
     u = db.query(models.User).filter(models.User.id == req.user_id).first()
-    lt = db.query(models.LeaveType).filter(models.LeaveType.id == req.leave_type_id).first()
 
     return schemas.LeaveRequestOut(
         id=req.id,

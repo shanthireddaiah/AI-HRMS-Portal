@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { apiFetch } from '../api';
-import { KeyRound, CheckCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, CheckCircle, ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 export default function ForgotPassword({ onSwitchToLogin }) {
-  const [step, setStep] = useState(1); // 1: Email verify, 2: Reset Password, 3: Success
+  const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [devCodeHint, setDevCodeHint] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -12,7 +14,6 @@ export default function ForgotPassword({ onSwitchToLogin }) {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Step 1: Verify Email
   const handleVerifyEmail = async (e) => {
     e.preventDefault();
     setError('');
@@ -20,9 +21,13 @@ export default function ForgotPassword({ onSwitchToLogin }) {
     try {
       const res = await apiFetch('/auth/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email }),
       });
       setSuccessMessage(res.message);
+      if (res.dev_verification_code) {
+        setDevCodeHint(res.dev_verification_code);
+        setVerificationCode(res.dev_verification_code);
+      }
       setStep(2);
     } catch (err) {
       setError(err.message || 'Verification failed');
@@ -31,7 +36,6 @@ export default function ForgotPassword({ onSwitchToLogin }) {
     }
   };
 
-  // Step 2: Set New Password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError('');
@@ -40,7 +44,6 @@ export default function ForgotPassword({ onSwitchToLogin }) {
       setError('Password must be at least 6 characters long');
       return;
     }
-
     if (newPassword !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -52,8 +55,9 @@ export default function ForgotPassword({ onSwitchToLogin }) {
         method: 'POST',
         body: JSON.stringify({
           email,
-          new_password: newPassword
-        })
+          new_password: newPassword,
+          verification_code: verificationCode.trim(),
+        }),
       });
       setSuccessMessage(res.message);
       setStep(3);
@@ -65,66 +69,72 @@ export default function ForgotPassword({ onSwitchToLogin }) {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC', padding: '20px' }}>
-      <div className="card" style={{ width: '100%', maxWidth: '420px', padding: '36px', boxShadow: 'var(--shadow-lg)' }}>
-        
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <div className="innowell-logo-badge" style={{ margin: '0 auto 12px auto', width: '48px', height: '48px', fontSize: '1.4rem' }}>
-            <KeyRound size={24} color="#3B82F6" />
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-shell-bg)', padding: '20px' }}>
+      <div className="card" style={{ width: '100%', maxWidth: '440px', padding: '32px', boxShadow: 'var(--shadow-lg)' }}>
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <div className="innowell-logo-badge" style={{ margin: '0 auto 12px auto', width: '48px', height: '48px' }}>
+            <KeyRound size={22} />
           </div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>Reset Your Password</h2>
-          <p style={{ fontSize: '0.86rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-            Innowell Agentic HRMS Authentication Service
+          <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--color-heading)' }}>Reset Your Password</h2>
+          <p style={{ fontSize: '0.84rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
+            Verify your email with a quick 6-digit code
           </p>
         </div>
 
         {error && (
-          <div style={{ backgroundColor: 'var(--color-error-tint)', color: 'var(--color-error)', padding: '10px 14px', borderRadius: 'var(--radius-md)', fontSize: '0.85rem', marginBottom: '16px' }}>
+          <div style={{ backgroundColor: 'var(--color-error-tint)', color: 'var(--color-error)', padding: '10px 14px', borderRadius: 'var(--radius-md)', fontSize: '0.84rem', marginBottom: '16px' }}>
             {error}
           </div>
         )}
 
-        {/* STEP 1: Enter Email */}
         {step === 1 && (
           <form onSubmit={handleVerifyEmail} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label style={{ fontSize: '0.86rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                Email ID
-              </label>
+              <label>Corporate Email ID</label>
               <input
                 type="email"
                 className="form-input"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email ID"
+                placeholder="name@innowell.com"
               />
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-              style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 600, marginTop: '8px' }}
-            >
-              {loading ? 'Verifying Corporate Email...' : 'Verify Email & Continue'}
+            <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: '100%', padding: '11px', fontWeight: 600 }}>
+              {loading ? 'Sending Code...' : 'Send Verification Code'}
             </button>
           </form>
         )}
 
-        {/* STEP 2: Set New Password */}
         {step === 2 && (
-          <form onSubmit={handleResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            
+          <form onSubmit={handleResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ backgroundColor: 'var(--color-primary-tint)', padding: '10px 12px', borderRadius: 'var(--radius-md)', fontSize: '0.82rem', color: 'var(--color-primary)' }}>
-              Verified: <strong>{email}</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+                <ShieldCheck size={15} />
+                <span>Code issued for {email}</span>
+              </div>
+              {devCodeHint && (
+                <div style={{ marginTop: '4px', fontSize: '0.78rem' }}>
+                  Preview Code: <strong>{devCodeHint}</strong>
+                </div>
+              )}
             </div>
 
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label style={{ fontSize: '0.86rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                New Password
-              </label>
+              <label>6-Digit Verification Code</label>
+              <input
+                type="text"
+                className="form-input"
+                required
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value)}
+                placeholder="Enter 6-digit code"
+              />
+            </div>
+
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label>New Password</label>
               <div style={{ position: 'relative' }}>
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -133,22 +143,20 @@ export default function ForgotPassword({ onSwitchToLogin }) {
                   style={{ paddingRight: '40px' }}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Enter new password (min 6 chars)"
+                  placeholder="Minimum 6 characters"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-secondary-text)' }}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label style={{ fontSize: '0.86rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                Confirm New Password
-              </label>
+              <label>Confirm New Password</label>
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="form-input"
@@ -159,52 +167,36 @@ export default function ForgotPassword({ onSwitchToLogin }) {
               />
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-              style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 600, marginTop: '8px' }}
-            >
-              {loading ? 'Updating Password...' : 'Reset Password Now'}
+            <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: '100%', padding: '11px', fontWeight: 600 }}>
+              {loading ? 'Updating Password...' : 'Verify & Reset Password'}
             </button>
           </form>
         )}
 
-        {/* STEP 3: Success */}
         {step === 3 && (
           <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ color: 'var(--color-success)', display: 'flex', justifyContent: 'center' }}>
               <CheckCircle size={48} />
             </div>
-            <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-heading)' }}>
-              Password Reset Successfully!
-            </div>
-            <div style={{ fontSize: '0.86rem', color: 'var(--color-secondary-text)' }}>
-              {successMessage}
-            </div>
-            <button
-              className="btn btn-primary"
-              onClick={onSwitchToLogin}
-              style={{ width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: 600, marginTop: '8px' }}
-            >
+            <div style={{ fontSize: '1.05rem', fontWeight: 600 }}>Password Reset Successfully</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--color-secondary-text)' }}>{successMessage}</div>
+            <button className="btn btn-primary" onClick={onSwitchToLogin} style={{ width: '100%', padding: '11px', fontWeight: 600 }}>
               Back to Sign In
             </button>
           </div>
         )}
 
-        {/* Back to Login Link */}
         {step !== 3 && (
-          <div style={{ textAlign: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--color-card-border)', fontSize: '0.84rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '18px', paddingTop: '14px', borderTop: '1px solid var(--color-card-border)', fontSize: '0.84rem' }}>
             <span
               style={{ color: 'var(--color-primary)', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
               onClick={onSwitchToLogin}
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={15} />
               <span>Back to Sign In</span>
             </span>
           </div>
         )}
-
       </div>
     </div>
   );

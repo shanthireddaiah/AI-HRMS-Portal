@@ -22,7 +22,7 @@ export default function DurationSelector({ duration, onChangeDuration }) {
     <div className="form-group" style={{ marginBottom: '16px' }}>
       <label style={{ fontSize: '0.86rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
         <Clock size={16} color="#3B82F6" />
-        <span>Meeting Duration (20 min - 120 min)</span>
+        <span>How Long?</span>
       </label>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>

@@ -183,11 +183,11 @@ export default function MeetingScheduler() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
               <Sparkles size={22} color="#3B82F6" />
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--color-heading)' }}>
-                Agentic Natural-Language Meeting Scheduler
+                Easy Meeting Scheduler
               </h3>
             </div>
             <p style={{ fontSize: '0.86rem', color: 'var(--color-secondary-text)', margin: 0 }}>
-              Type your intent in plain English or search employees to schedule real <strong>Microsoft Teams</strong> meetings with calendar conflict validation.
+              Type what you need in simple English or pick a teammate to book a <strong>Microsoft Teams</strong> meeting without time conflicts.
             </p>
           </div>
 
@@ -195,10 +195,10 @@ export default function MeetingScheduler() {
           <div style={{ backgroundColor: msAuthStatus?.is_connected ? '#ECFDF5' : '#F8FAFC', border: `1px solid ${msAuthStatus?.is_connected ? '#A7F3D0' : '#E2E8F0'}`, padding: '8px 14px', borderRadius: 'var(--radius-md)', fontSize: '0.78rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: msAuthStatus?.is_connected ? '#047857' : 'var(--color-heading)' }}>
               <ShieldCheck size={16} color={msAuthStatus?.is_connected ? '#10B981' : '#3B82F6'} />
-              <span>{msAuthStatus?.is_connected ? 'Connected to Microsoft 365' : 'Microsoft Graph API Integration'}</span>
+              <span>{msAuthStatus?.is_connected ? 'Connected to Microsoft 365' : 'Microsoft Teams Ready'}</span>
             </div>
             <div style={{ fontSize: '0.74rem', color: 'var(--color-secondary-text)', marginTop: '2px' }}>
-              {msAuthStatus?.is_connected ? 'OAuth 2.0 Token Active' : 'Real Teams online meeting links generated'}
+              {msAuthStatus?.is_connected ? 'Calendar Sync Active' : 'Teams meeting links created automatically'}
             </div>
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function MeetingScheduler() {
             style={{ padding: '8px 16px', fontSize: '0.86rem' }}
           >
             <Sparkles size={16} />
-            <span>{parsing ? 'Gemini AI Extracting Parameters...' : 'Parse Request with Gemini AI'}</span>
+            <span>{parsing ? 'Reading Request...' : 'Fill Details Automatically'}</span>
           </button>
         </form>
       </div>
@@ -245,7 +245,7 @@ export default function MeetingScheduler() {
       <div className="card">
         <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '16px', color: 'var(--color-heading)', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Video size={18} color="#3B82F6" />
-          <span>Configure & Confirm Meeting Details</span>
+          <span>Pick Time & Details</span>
         </h4>
 
         {/* 1. Employee Search & Selection (Requirement #1 & #3) */}
@@ -277,13 +277,13 @@ export default function MeetingScheduler() {
 
         {/* 4. Subject / Title Input */}
         <div className="form-group" style={{ marginBottom: '16px' }}>
-          <label style={{ fontSize: '0.86rem', fontWeight: 600 }}>Meeting Subject / Topic</label>
+          <label style={{ fontSize: '0.86rem', fontWeight: 600 }}>Meeting Topic</label>
           <input
             type="text"
             className="form-input"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g. AI Project Discussion"
+            placeholder="e.g. Weekly Team Sync"
             style={{ height: '40px', fontSize: '0.9rem' }}
             required
           />
@@ -294,11 +294,11 @@ export default function MeetingScheduler() {
           <div style={{ backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', padding: '14px 16px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.88rem' }}>
             <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <XCircle size={18} color="#DC2626" />
-              <span>Schedule Conflict Detected</span>
+              <span>Time Already Booked</span>
             </div>
             <div>{conflictNotice}</div>
             <div style={{ marginTop: '6px', fontSize: '0.8rem', color: '#7F1D1D', fontWeight: 500 }}>
-              👉 Please select an available alternative time slot below to continue.
+              👉 Please pick another free time below.
             </div>
           </div>
         )}
@@ -323,7 +323,7 @@ export default function MeetingScheduler() {
             style={{ padding: '12px 24px', fontSize: '0.95rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <Video size={18} />
-            <span>Review & Create Microsoft Teams Meeting</span>
+            <span>Book Meeting</span>
           </button>
         </div>
       </div>
@@ -351,10 +351,10 @@ export default function MeetingScheduler() {
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Calendar size={18} color="#3B82F6" />
-              <span>Microsoft Teams Meeting History</span>
+              <span>My Meetings</span>
             </h3>
             <div style={{ fontSize: '0.82rem', color: 'var(--color-secondary-text)', marginTop: '2px' }}>
-              All scheduled and past Microsoft Teams online meetings.
+              See all your upcoming and past meetings.
             </div>
           </div>
 
@@ -388,7 +388,7 @@ export default function MeetingScheduler() {
               ) : meetings.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--color-secondary-text)' }}>
-                    No scheduled meetings found. Use the scheduler above to create your first Microsoft Teams meeting.
+                    No meetings booked yet. Use the form above to book one.
                   </td>
                 </tr>
               ) : (
@@ -553,7 +553,7 @@ export default function MeetingScheduler() {
                   </h4>
                   <span style={{ fontSize: '0.76rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-                    Innowell Enterprise MS Teams Room • Encrypted End-to-End
+                    AI HRMS Portal Meeting Room • Private & Secure
                   </span>
                 </div>
               </div>

@@ -10,6 +10,10 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+chroma_data/
+backend/chroma_data/
+uploads/
+backend/uploads/
 
 # Node / Frontend
 node_modules/

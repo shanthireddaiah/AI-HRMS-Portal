@@ -202,7 +202,7 @@ export default function LeaveManagement() {
 
             <button className="btn btn-primary" onClick={() => { setModalOpen(true); setSuccessBanner(null); }}>
               <Zap size={16} color="#FFFFFF" />
-              <span>Apply via Agentic AI</span>
+              <span>Apply for Leave</span>
             </button>
           </div>
         </div>
@@ -218,15 +218,15 @@ export default function LeaveManagement() {
                     {b.leave_type_code} • {b.leave_type_name}
                   </div>
                   <span className={`tag-chip ${isEligible ? 'tag-success' : 'tag-error'}`} style={{ fontSize: '0.7rem' }}>
-                    {isEligible ? 'Eligible' : 'Quota Full'}
+                    {isEligible ? 'Available' : 'No Days Left'}
                   </span>
                 </div>
                 <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)', marginTop: '6px' }}>
-                  {b.remaining_days} <span style={{ fontSize: '0.82rem', fontWeight: 400, color: 'var(--color-secondary-text)' }}>days remaining this year</span>
+                  {b.remaining_days} <span style={{ fontSize: '0.82rem', fontWeight: 400, color: 'var(--color-secondary-text)' }}>days left</span>
                 </div>
                 {(b.leave_type_code === 'GL' || b.leave_type_code === 'SL') && (
                   <div style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600, marginTop: '4px' }}>
-                    • Accrual: 1 leave credited / month (12/year)
+                    • +1 day added each month (12 a year)
                   </div>
                 )}
               </div>
@@ -254,13 +254,13 @@ export default function LeaveManagement() {
             <div>
               <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--color-heading)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Calendar size={16} color="#3B82F6" />
-                <span>Indian Govt & Festival Holidays</span>
+                <span>Public & Festival Holidays</span>
                 <span className="tag-chip tag-info" style={{ fontSize: '0.7rem', padding: '1px 8px' }}>
                   {holidays.filter(h => h.is_upcoming).length || 15} Upcoming
                 </span>
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-                Gazetted, Festival & Mandatory Shutdowns from Sep 2nd onwards. Click to view calendar &rarr;
+                See all company holidays for this year. Click to view &rarr;
               </div>
             </div>
             <button 
@@ -268,17 +268,17 @@ export default function LeaveManagement() {
               style={{ fontSize: '0.78rem', padding: '6px 12px', whiteSpace: 'nowrap' }}
               onClick={(e) => { e.stopPropagation(); setHolidaysModalOpen(true); }}
             >
-              View Calendar
+              View Holidays
             </button>
           </div>
 
           <div className="card" style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '14px 18px' }}>
             <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--color-heading)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <ShieldCheck size={16} color="#10B981" />
-              <span>Special & Non-Deductible Leaves</span>
+              <span>Special Leaves</span>
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-              Maternity Leave (ML: 180d) & Paternity Leave (PL: 15d) are non-deductible from EL/GL/SL quotas.
+              Maternity Leave does not use up your General or Sick Leave days.
             </div>
           </div>
         </div>
@@ -290,10 +290,10 @@ export default function LeaveManagement() {
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Calendar size={18} color="#3B82F6" />
-              <span>{isHR ? 'HR Portal — Company Leave Requests' : 'Your Applied Leave Requests'}</span>
+              <span>{isHR ? 'Team Leave Requests' : 'My Leave Requests'}</span>
             </h3>
             <div style={{ fontSize: '0.82rem', color: 'var(--color-secondary-text)', marginTop: '2px' }}>
-              {isHR ? 'Review, approve, or reject employee applications using Gemini AI response suggestions.' : 'All leave applications automatically generated and submitted via Gemini Agentic AI.'}
+              {isHR ? 'Review, approve, or reject employee leave requests with smart AI reply help.' : 'Track all your leave requests and approval status in one place.'}
             </div>
           </div>
 
@@ -322,13 +322,13 @@ export default function LeaveManagement() {
           <table className="custom-table">
             <thead>
               <tr>
-                <th>Applicant</th>
+                <th>Employee</th>
                 <th>Leave Type</th>
-                <th>Days Requested</th>
-                <th>Gemini AI-Generated Reason</th>
-                <th>HR Decision & Remark</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>HR Note</th>
                 <th>Status</th>
-                {isHR && <th>HR Action</th>}
+                {isHR && <th>Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -408,7 +408,7 @@ export default function LeaveManagement() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Zap size={22} color="#3B82F6" />
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--color-heading)' }}>
-                  Agentic AI Leave Application
+                  Apply for Leave
                 </h3>
               </div>
               <XCircle size={20} style={{ cursor: 'pointer', color: 'var(--color-secondary-text)' }} onClick={() => setModalOpen(false)} />
@@ -424,7 +424,7 @@ export default function LeaveManagement() {
                   <strong>Eligibility:</strong> {successBanner.summary}
                 </div>
                 <div style={{ fontSize: '0.84rem', color: '#065F46', backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '6px', border: '1px solid #6EE7B7' }}>
-                  <strong>Gemini AI Reason Generated:</strong> "{successBanner.aiReason}"
+                  <strong>Leave Message:</strong> "{successBanner.aiReason}"
                 </div>
               </div>
             ) : (
@@ -517,7 +517,7 @@ export default function LeaveManagement() {
 
                 {/* 4. Optional Notes for AI Context */}
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label style={{ fontSize: '0.84rem', color: 'var(--color-secondary-text)' }}>4. Optional Notes for AI Context</label>
+                  <label style={{ fontSize: '0.84rem', color: 'var(--color-secondary-text)' }}>4. Reason / Notes (Optional)</label>
                   <input
                     type="text"
                     className="form-input"
@@ -550,14 +550,14 @@ export default function LeaveManagement() {
                       {selectedHolidayInfo
                         ? `🏖️ Date is Already a Holiday (${selectedHolidayInfo.reason})`
                         : agenticLoading
-                          ? 'Gemini Agentic AI Applying Automatically...'
-                          : 'Apply Automatically via Agentic AI'}
+                          ? 'Submitting Leave Request...'
+                          : 'Submit Leave Request'}
                     </span>
                   </button>
                   <div style={{ textAlign: 'center', fontSize: '0.76rem', color: 'var(--color-secondary-text)', marginTop: '8px' }}>
                     {selectedHolidayInfo
-                      ? '✨ Relax! You have the day off automatically without using any leave quota.'
-                      : 'Gemini AI will evaluate eligibility, draft official application reason, and submit to HR in 1 step.'}
+                      ? '✨ Relax! You have the day off automatically without using any leave days.'
+                      : 'AI will check your leave balance, write a clear request message, and send it to HR.'}
                   </div>
                 </div>
 
@@ -575,7 +575,7 @@ export default function LeaveManagement() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--color-heading)' }}>
-                HR Review Leave Request
+                Check Leave Request
               </h3>
               <XCircle size={20} style={{ cursor: 'pointer', color: 'var(--color-secondary-text)' }} onClick={() => setReviewModalOpen(false)} />
             </div>
@@ -583,25 +583,25 @@ export default function LeaveManagement() {
             {/* Applicant Summary Card */}
             <div style={{ backgroundColor: '#F8FAFC', padding: '14px', borderRadius: 'var(--radius-md)', fontSize: '0.86rem', marginBottom: '16px', border: '1px solid var(--color-card-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span><strong>Applicant:</strong> {selectedReq.user_name} ({selectedReq.user_email})</span>
+                <span><strong>Employee:</strong> {selectedReq.user_name} ({selectedReq.user_email})</span>
                 <span style={{ fontWeight: 600, color: '#3B82F6' }}>{selectedReq.leave_type_name}</span>
               </div>
               <div style={{ marginBottom: '6px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                <span><strong>Days Requested:</strong> {selectedReq.days_requested} day(s)</span>
+                <span><strong>Days:</strong> {selectedReq.days_requested} day(s)</span>
                 {selectedReq.start_date && (
                   <span><strong>Dates:</strong> {selectedReq.start_date} {selectedReq.end_date ? `to ${selectedReq.end_date}` : ''}</span>
                 )}
               </div>
               <div style={{ color: 'var(--color-heading)' }}>
-                <strong>AI-Drafted Reason:</strong> "{selectedReq.ai_drafted_reason}"
+                <strong>Reason:</strong> "{selectedReq.ai_drafted_reason}"
               </div>
             </div>
 
-            {/* HR Reason with Gemini AI Suggestions */}
+            {/* HR Reason with Suggestions */}
             <div className="form-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 600, margin: 0 }}>
-                  HR Response Remark (Optional)
+                  Reply Note (Optional)
                 </label>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
@@ -612,7 +612,7 @@ export default function LeaveManagement() {
                     onClick={() => handleSuggestHrReason('approved')}
                   >
                     <Sparkles size={12} />
-                    <span>AI Approve Reason</span>
+                    <span>Write Approval Note</span>
                   </button>
                   <button
                     type="button"
@@ -622,7 +622,7 @@ export default function LeaveManagement() {
                     onClick={() => handleSuggestHrReason('rejected')}
                   >
                     <Sparkles size={12} />
-                    <span>AI Reject Reason</span>
+                    <span>Write Decline Note</span>
                   </button>
                 </div>
               </div>
@@ -630,7 +630,7 @@ export default function LeaveManagement() {
               <textarea
                 className="form-textarea"
                 rows={3}
-                placeholder="Optional HR decision remark... Click AI buttons above for automated policy recommendations."
+                placeholder="Write a short note, or click a button above to fill one in automatically."
                 value={hrReason}
                 onChange={(e) => setHrReason(e.target.value)}
               />
@@ -675,10 +675,10 @@ export default function LeaveManagement() {
                 </div>
                 <div>
                   <h3 style={{ fontSize: '1.18rem', fontWeight: 700, color: 'var(--color-heading)', margin: 0 }}>
-                    Official Indian Govt & Festival Holidays
+                    Company Holidays
                   </h3>
                   <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)' }}>
-                    2026 Calendar &bull; Gazetted, Regional Festival & Mandatory Year-End Shutdowns
+                    2026 Holiday List &bull; Public, Festival & Year-End Off Days
                   </div>
                 </div>
               </div>
@@ -703,7 +703,7 @@ export default function LeaveManagement() {
                     boxShadow: holidayTab === 'upcoming' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
                   }}
                 >
-                  Upcoming (From Sep 2nd) ({holidays.filter(h => h.is_upcoming).length})
+                  Upcoming ({holidays.filter(h => h.is_upcoming).length})
                 </button>
                 <button
                   type="button"

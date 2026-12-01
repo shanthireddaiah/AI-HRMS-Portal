@@ -32,7 +32,7 @@ export default function MeetingSuccessCard({ meeting, onScheduleAnother, onJoinR
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#065F46', marginBottom: '16px' }}>
         <CheckCircle size={28} color="#059669" />
         <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>
-          Microsoft Teams Meeting Created
+          Meeting Booked!
         </h3>
       </div>
 
@@ -86,7 +86,7 @@ export default function MeetingSuccessCard({ meeting, onScheduleAnother, onJoinR
         {meeting.teams_join_url && (
           <div style={{ marginTop: '10px', fontSize: '0.8rem' }}>
             <div style={{ color: 'var(--color-secondary-text)', marginBottom: '4px', fontWeight: 500 }}>
-              Direct Microsoft Teams Web Join Link:
+              Meeting Link:
             </div>
             <div style={{ wordBreak: 'break-all', fontFamily: 'monospace', backgroundColor: '#F8FAFC', padding: '8px 12px', borderRadius: '6px', border: '1px solid #E2E8F0', color: '#1E40AF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -115,7 +115,7 @@ export default function MeetingSuccessCard({ meeting, onScheduleAnother, onJoinR
           style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontWeight: 600, border: 'none', cursor: 'pointer' }}
         >
           <Video size={18} />
-          <span>Join Teams Room</span>
+          <span>Join Meeting</span>
         </button>
 
         <button
@@ -134,7 +134,7 @@ export default function MeetingSuccessCard({ meeting, onScheduleAnother, onJoinR
           onClick={onScheduleAnother}
           style={{ marginLeft: 'auto', padding: '10px 16px' }}
         >
-          Schedule Another Meeting
+          Book Another
         </button>
       </div>
 

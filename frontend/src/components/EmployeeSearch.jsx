@@ -82,7 +82,7 @@ export default function EmployeeSearch({ selectedEmployee, onSelectEmployee }) {
               style={{ padding: '4px 10px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
               <X size={14} />
-              <span>Change Employee</span>
+              <span>Pick Someone Else</span>
             </button>
           </div>
 
@@ -111,13 +111,13 @@ export default function EmployeeSearch({ selectedEmployee, onSelectEmployee }) {
         <div className="form-group" style={{ marginBottom: '16px' }}>
           <label style={{ fontSize: '0.86rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Search size={16} color="#3B82F6" />
-            <span>Search Employee (Name or Email)</span>
+            <span>Pick a Teammate</span>
           </label>
           <div style={{ position: 'relative' }}>
             <input
               type="text"
               className="form-input"
-              placeholder="e.g. Type 'Shanthi', 'Janani', 'Kannan', 'Leninkumar', 'Ravi', 'Priya'..."
+              placeholder="Type a name or email (e.g. Ravi, Janani, Kannan)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onFocus={() => searchTerm.trim() && setIsOpen(true)}
@@ -131,11 +131,11 @@ export default function EmployeeSearch({ selectedEmployee, onSelectEmployee }) {
             <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, backgroundColor: '#FFFFFF', borderRadius: 'var(--radius-md)', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)', border: '1px solid var(--color-card-border)', marginTop: '4px', maxHeight: '260px', overflowY: 'auto' }}>
               {loading ? (
                 <div style={{ padding: '14px', fontSize: '0.84rem', color: 'var(--color-secondary-text)', textAlign: 'center' }}>
-                  Searching employee database...
+                  Looking up teammates...
                 </div>
               ) : results.length === 0 ? (
                 <div style={{ padding: '14px', fontSize: '0.84rem', color: 'var(--color-secondary-text)', textAlign: 'center' }}>
-                  No matching employees found in database.
+                  No teammate found with that name or email.
                 </div>
               ) : (
                 results.map((emp) => (

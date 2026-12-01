@@ -2,28 +2,59 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api';
 import StatusChip from '../components/StatusChip';
-import { Sparkles, Calendar, LifeBuoy, Users, CheckCircle, Clock, Video } from 'lucide-react';
+import {
+  Sparkles,
+  Calendar,
+  LifeBuoy,
+  Video,
+  HeartPulse,
+  Briefcase,
+  Target,
+  FileText,
+  BrainCircuit,
+  ArrowRight,
+  Bell,
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
 
 export default function Dashboard({ setActiveTab, onOpenChatbot }) {
   const { user } = useAuth();
   const [balances, setBalances] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const isLeader = ['Admin', 'HR', 'Manager', 'Director'].includes(user?.role);
 
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
-        const [balRes, mtgRes, tktRes] = await Promise.all([
+        const [balRes, mtgRes, tktRes, anaRes, notifRes] = await Promise.all([
           apiFetch('/leaves/balances'),
           apiFetch('/meetings'),
-          apiFetch('/tickets')
+          apiFetch('/tickets'),
+          apiFetch('/analytics/overview').catch(() => null),
+          apiFetch('/notifications').catch(() => []),
         ]);
         setBalances(balRes || []);
         setMeetings(mtgRes || []);
         setTickets(tktRes || []);
+        setAnalytics(anaRes);
+        setNotifications(notifRes || []);
       } catch (err) {
-        console.error("Dashboard error:", err);
+        console.error('Dashboard error:', err);
       } finally {
         setLoading(false);
       }
@@ -31,144 +62,281 @@ export default function Dashboard({ setActiveTab, onOpenChatbot }) {
     loadDashboardData();
   }, []);
 
-  const totalEarnedLeave = balances.find(b => b.leave_type_code === 'EL')?.remaining_days || 0;
-  const totalGeneralLeave = balances.find(b => b.leave_type_code === 'GL')?.remaining_days || 0;
+  const generalLeave = balances.find((b) => b.leave_type_code === 'GL')?.remaining_days ?? 0;
+  const sickLeave = balances.find((b) => b.leave_type_code === 'SL')?.remaining_days ?? 0;
+  const kpis = analytics?.kpis || {};
+  const leavePieData = (analytics?.charts?.leave_by_status || []).filter((d) => d.value > 0);
+  const attTrend = analytics?.charts?.attendance_trend || [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Welcome Banner */}
-      <div className="card" style={{ background: 'linear-gradient(135deg, #FFFFFF, #EFF6FF)', borderColor: '#BFDBFE' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      {/* Executive Welcome Banner */}
+      <div
+        className="card"
+        style={{
+          background: 'linear-gradient(135deg, var(--color-primary-tint), var(--color-info-tint))',
+          borderColor: 'rgba(59, 130, 246, 0.28)',
+        }}
+      >
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
               <span className="tag-chip tag-info">Role: {user?.role}</span>
-              <span className="tag-chip tag-success">{user?.assigned_project || 'Innowell Mobility Platform'}</span>
+              <span className="tag-chip tag-success">{user?.assigned_project || 'AI HRMS Portal'}</span>
+              {analytics?.ai_engine?.provider && (
+                <span className="tag-chip tag-warning">
+                  <BrainCircuit size={12} /> {analytics.ai_engine.provider}
+                </span>
+              )}
             </div>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>
-              Welcome back, {user?.name}! 👋
+            <h2 style={{ fontSize: '1.38rem', fontWeight: 700, color: 'var(--color-heading)', margin: 0 }}>
+              Welcome back, {user?.name}
             </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-              Innowell Agentic AI Copilot is actively monitoring your leave eligibility, schedule, and support tickets.
+            <p style={{ fontSize: '0.88rem', color: 'var(--color-secondary-text)', margin: '4px 0 0 0' }}>
+              {isLeader
+                ? 'Team Overview — Review leave requests, hiring progress, team goals, and HR updates.'
+                : 'Your Personal Workspace — Check your leave balance, daily attendance, payslips, goals, and company policies.'}
             </p>
           </div>
-          <button className="btn btn-ai" onClick={onOpenChatbot} style={{ padding: '10px 18px', fontSize: '0.9rem' }}>
-            <Sparkles size={18} />
-            <span>Launch Innowell AI Agent</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Metrics Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px' }}>
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--color-primary-tint)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
-            <Calendar size={24} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>Earned Leave Balance</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>{totalEarnedLeave} Days</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--color-success-tint)', color: 'var(--color-success)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
-            <Clock size={24} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>General Leave Balance</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>{totalGeneralLeave} Days</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--color-info-tint)', color: 'var(--color-info)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
-            <Video size={24} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>Upcoming Meetings</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>{meetings.length} Scheduled</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--color-warning-tint)', color: 'var(--color-warning)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
-            <LifeBuoy size={24} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>Active Support Tickets</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-heading)' }}>{tickets.length} Active</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
-        {/* Upcoming Meetings Card */}
-        <div className="card">
-          <div className="card-header-row">
-            <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Video size={18} color="#3B82F6" />
-              <span>Agentic Meeting Schedule</span>
-            </div>
-            <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setActiveTab('meetings')}>
-              Schedule New
+          <div className="d-flex flex-wrap gap-2">
+            <button className="btn btn-secondary" onClick={() => setActiveTab('documents')}>
+              <FileText size={16} />
+              <span>Check Policies</span>
+            </button>
+            <button className="btn btn-primary" onClick={onOpenChatbot}>
+              <Sparkles size={16} />
+              <span>Ask AI Helper</span>
             </button>
           </div>
+        </div>
+      </div>
 
-          {meetings.length === 0 ? (
-            <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--color-secondary-text)', fontSize: '0.88rem' }}>
-              No upcoming meetings. Use the Agentic Scheduler to request one.
+      {/* Role-Aware KPI Cards */}
+      <div className="row g-3">
+        <div className="col-12 col-sm-6 col-xl-3">
+          <div className="card h-100 d-flex flex-row align-items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => setActiveTab('leaves')}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', backgroundColor: 'var(--color-primary-tint)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Calendar size={22} />
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {meetings.slice(0, 3).map((m) => (
-                <div key={m.id} style={{ padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', backgroundColor: '#FAFAFA' }}>
-                  <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{m.title}</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-                    📅 {new Date(m.parsed_datetime).toLocaleString()} ({m.duration_minutes} mins)
-                  </div>
+            <div>
+              <div style={{ fontSize: '0.73rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>General Leave</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 700 }}>{generalLeave} Days</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-12 col-sm-6 col-xl-3">
+          <div className="card h-100 d-flex flex-row align-items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => setActiveTab('leaves')}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', backgroundColor: 'var(--color-success-tint)', color: 'var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <HeartPulse size={22} />
+            </div>
+            <div>
+              <div style={{ fontSize: '0.73rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>Sick Leave</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 700 }}>{sickLeave} Days</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-12 col-sm-6 col-xl-3">
+          <div className="card h-100 d-flex flex-row align-items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => setActiveTab(isLeader ? 'recruitment' : 'performance')}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', backgroundColor: 'var(--color-info-tint)', color: 'var(--color-info)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {isLeader ? <Briefcase size={22} /> : <Target size={22} />}
+            </div>
+            <div>
+              <div style={{ fontSize: '0.73rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>
+                {isLeader ? 'Open Job Roles' : 'Goal Progress'}
+              </div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 700 }}>
+                {isLeader ? `${kpis.open_jobs ?? 0} Open` : `${kpis.avg_okr_progress ?? 0}%`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-12 col-sm-6 col-xl-3">
+          <div className="card h-100 d-flex flex-row align-items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => setActiveTab('tickets')}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', backgroundColor: 'var(--color-warning-tint)', color: 'var(--color-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <LifeBuoy size={22} />
+            </div>
+            <div>
+              <div style={{ fontSize: '0.73rem', color: 'var(--color-secondary-text)', fontWeight: 600, textTransform: 'uppercase' }}>Help Tickets</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 700 }}>{tickets.length} Total</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick HR Summary */}
+      {analytics?.ai_insights && (
+        <div className="card">
+          <div className="card-header-row">
+            <h3 className="card-title d-flex align-items-center gap-2">
+              <BrainCircuit size={18} color="var(--color-primary)" />
+              <span>Quick HR Summary</span>
+            </h3>
+            <button className="btn btn-secondary" style={{ padding: '4px 12px', fontSize: '0.78rem' }} onClick={() => setActiveTab('analytics')}>
+              View Reports <ArrowRight size={14} />
+            </button>
+          </div>
+          <p style={{ fontSize: '0.9rem', color: 'var(--color-heading)', marginBottom: '12px', fontWeight: 500 }}>
+            {analytics.ai_insights.executive_summary}
+          </p>
+          <div className="d-flex flex-wrap gap-2">
+            {(analytics.ai_insights.insights || []).slice(0, 3).map((ins, idx) => (
+              <span key={idx} className="tag-chip tag-info" style={{ textTransform: 'none', padding: '6px 12px', fontWeight: 500 }}>
+                {ins}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Recharts Row */}
+      <div className="row g-3">
+        <div className="col-12 col-lg-7">
+          <div className="card h-100">
+            <div className="card-header-row">
+              <h3 className="card-title">Recent Attendance</h3>
+              <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setActiveTab('attendance')}>
+                View Attendance
+              </button>
+            </div>
+            <div style={{ width: '100%', height: 220 }}>
+              {attTrend.length > 0 ? (
+                <ResponsiveContainer>
+                  <AreaChart data={attTrend}>
+                    <XAxis dataKey="date" stroke="var(--color-secondary-text)" fontSize={12} />
+                    <YAxis stroke="var(--color-secondary-text)" fontSize={12} allowDecimals={false} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="checkins" stroke="#2563EB" fill="#3B82F6" fillOpacity={0.18} strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="d-flex align-items-center justify-content-center h-100" style={{ color: 'var(--color-secondary-text)', fontSize: '0.86rem' }}>
+                  {loading ? 'Loading attendance chart...' : 'Attendance check-in data will appear as sessions are logged.'}
                 </div>
-              ))}
+              )}
             </div>
-          )}
+          </div>
         </div>
 
-        {/* Support Tickets Overview */}
-        <div className="card">
-          <div className="card-header-row">
-            <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <LifeBuoy size={18} color="#3B82F6" />
-              <span>Support Tickets & AI Resolution Guidance</span>
+        <div className="col-12 col-lg-5">
+          <div className="card h-100">
+            <div className="card-header-row">
+              <h3 className="card-title">Leave Request Status</h3>
+              <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setActiveTab('leaves')}>
+                View Leaves
+              </button>
             </div>
-            <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setActiveTab('tickets')}>
-              View All
-            </button>
+            <div style={{ width: '100%', height: 220 }}>
+              {leavePieData.length > 0 ? (
+                <ResponsiveContainer>
+                  <PieChart>
+                    <Pie data={leavePieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={48} outerRadius={78} paddingAngle={3}>
+                      {leavePieData.map((entry, idx) => (
+                        <Cell key={idx} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="d-flex align-items-center justify-content-center h-100" style={{ color: 'var(--color-secondary-text)', fontSize: '0.86rem' }}>
+                  No leave requests recorded yet.
+                </div>
+              )}
+            </div>
           </div>
+        </div>
+      </div>
 
-          {tickets.length === 0 ? (
-            <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--color-secondary-text)', fontSize: '0.88rem' }}>
-              No active tickets reported.
+      {/* Bottom Operational Cards */}
+      <div className="row g-3">
+        <div className="col-12 col-lg-4">
+          <div className="card h-100">
+            <div className="card-header-row">
+              <h3 className="card-title d-flex align-items-center gap-2">
+                <Video size={17} color="var(--color-primary)" />
+                <span>Upcoming Meetings</span>
+              </h3>
+              <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => setActiveTab('meetings')}>
+                Schedule
+              </button>
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {tickets.slice(0, 3).map((t) => (
-                <div key={t.id} style={{ padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', backgroundColor: '#FAFAFA' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--color-heading)' }}>{t.category}</span>
-                    <StatusChip status={t.status} />
-                  </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--color-heading)', fontWeight: 500 }}>
-                    {t.description}
-                  </div>
-                  {t.ai_explanation && (
-                    <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
-                      {t.ai_explanation}
+            {meetings.length === 0 ? (
+              <div style={{ color: 'var(--color-secondary-text)', fontSize: '0.85rem' }}>No upcoming meetings scheduled.</div>
+            ) : (
+              <div className="d-flex flex-column gap-2">
+                {meetings.slice(0, 3).map((m) => (
+                  <div key={m.id} style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', backgroundColor: 'var(--color-surface-soft)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{m.title}</div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', marginTop: '3px' }}>
+                      {new Date(m.parsed_datetime).toLocaleString()} ({m.duration_minutes}m)
                     </div>
-                  )}
-                </div>
-              ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="col-12 col-lg-4">
+          <div className="card h-100">
+            <div className="card-header-row">
+              <h3 className="card-title d-flex align-items-center gap-2">
+                <LifeBuoy size={17} color="var(--color-primary)" />
+                <span>Recent Help Tickets</span>
+              </h3>
+              <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => setActiveTab('tickets')}>
+                View All
+              </button>
             </div>
-          )}
+            {tickets.length === 0 ? (
+              <div style={{ color: 'var(--color-secondary-text)', fontSize: '0.85rem' }}>No active tickets reported.</div>
+            ) : (
+              <div className="d-flex flex-column gap-2">
+                {tickets.slice(0, 3).map((t) => (
+                  <div key={t.id} style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', backgroundColor: 'var(--color-surface-soft)' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <span style={{ fontWeight: 600, fontSize: '0.84rem' }}>{t.category}</span>
+                      <StatusChip status={t.status} />
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--color-secondary-text)' }}>
+                      {t.description.slice(0, 95)}{t.description.length > 95 ? '...' : ''}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="col-12 col-lg-4">
+          <div className="card h-100">
+            <div className="card-header-row">
+              <h3 className="card-title d-flex align-items-center gap-2">
+                <Bell size={17} color="var(--color-primary)" />
+                <span>Latest Notices</span>
+              </h3>
+              <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.76rem' }} onClick={() => setActiveTab('notifications')}>
+                Inbox
+              </button>
+            </div>
+            {notifications.length === 0 ? (
+              <div style={{ color: 'var(--color-secondary-text)', fontSize: '0.85rem' }}>No announcements yet.</div>
+            ) : (
+              <div className="d-flex flex-column gap-2">
+                {notifications.slice(0, 3).map((n) => (
+                  <div key={n.id} style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-card-border)', backgroundColor: 'var(--color-surface-soft)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{n.title}</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--color-secondary-text)', marginTop: '3px' }}>
+                      {n.message.slice(0, 90)}{n.message.length > 90 ? '...' : ''}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ from database import engine, Base, SessionLocal
 import models, auth
 
 def seed_database(drop_existing=False):
-    print("[Seed] Initializing Innowell HRMS database tables...")
+    print("[Seed] Initializing AI HRMS Portal database tables...")
     if drop_existing:
         Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
@@ -41,13 +41,9 @@ def seed_database(drop_existing=False):
                 db.add(lt)
             else:
                 existing.default_annual_quota = lt_data["default_annual_quota"]
-                # Update existing leave balances for this leave type to new quota
-                db.query(models.LeaveBalance).filter(models.LeaveBalance.leave_type_id == existing.id).update(
-                    {models.LeaveBalance.remaining_days: float(lt_data["default_annual_quota"])}
-                )
         db.commit()
 
-        # 2. Seed Innowell Leadership & Employee Accounts
+        # 2. Seed AI HRMS Portal Leadership & Employee Accounts
         # Designated Approvers (Authorized to grant Midfit credentials & all approvals):
         # 1. Kannan@innowell.com (Manager)
         # 2. Leninkumar@innowell.com (HR)
@@ -60,8 +56,8 @@ def seed_database(drop_existing=False):
                 "password": "Shanthi@123",
                 "role": models.RoleEnum.ADMIN,
                 "phone": "+91 80 6657 1001",
-                "address": "Innowell Global HQ, Bangalore, India",
-                "project": "Innowell Core Infrastructure",
+                "address": "AI HRMS Portal Global HQ, Bangalore, India",
+                "project": "AI HRMS Portal Core Infrastructure",
                 "domain": "Administration & Security",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
@@ -71,7 +67,7 @@ def seed_database(drop_existing=False):
                 "password": "Lenin@123",
                 "role": models.RoleEnum.DIRECTOR,
                 "phone": "+91 80 6657 1000",
-                "address": "Innowell Global HQ, Bengaluru, India",
+                "address": "AI HRMS Portal Global HQ, Bengaluru, India",
                 "project": "Executive Strategy & Leadership",
                 "domain": "Executive Management / Director",
                 "type": models.EmploymentTypeEnum.FULL_TIME
@@ -82,7 +78,7 @@ def seed_database(drop_existing=False):
                 "password": "Janani@123",
                 "role": models.RoleEnum.HR,
                 "phone": "+91 80 6657 1005",
-                "address": "Innowell Tech Park, Bengaluru, India",
+                "address": "AI HRMS Portal Tech Park, Bengaluru, India",
                 "project": "Global Human Resources",
                 "domain": "People Operations",
                 "type": models.EmploymentTypeEnum.FULL_TIME
@@ -93,8 +89,8 @@ def seed_database(drop_existing=False):
                 "password": "Kannan@123",
                 "role": models.RoleEnum.MANAGER,
                 "phone": "+91 80 6657 1002",
-                "address": "Innowell Innovation Campus, Bengaluru",
-                "project": "Innowell Mobility & AI Platform",
+                "address": "AI HRMS Portal Innovation Campus, Bengaluru",
+                "project": "AI HRMS Portal Mobility & AI Platform",
                 "domain": "Software Engineering",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
@@ -105,7 +101,7 @@ def seed_database(drop_existing=False):
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11001",
                 "address": "Indiranagar, Bengaluru",
-                "project": "Innowell Mobility Cloud Platform",
+                "project": "AI HRMS Portal Cloud Platform",
                 "domain": "Software Engineering",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
@@ -116,7 +112,7 @@ def seed_database(drop_existing=False):
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11002",
                 "address": "Whitefield, Bengaluru",
-                "project": "Innowell Mobility Cloud Platform",
+                "project": "AI HRMS Portal Cloud Platform",
                 "domain": "Software Engineering",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
@@ -127,7 +123,7 @@ def seed_database(drop_existing=False):
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11003",
                 "address": "Koramangala, Bengaluru",
-                "project": "Innowell Autonomous AI",
+                "project": "AI HRMS Portal Autonomous AI",
                 "domain": "Artificial Intelligence",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
@@ -138,7 +134,7 @@ def seed_database(drop_existing=False):
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11004",
                 "address": "HSR Layout, Bengaluru",
-                "project": "Innowell Cloud DevOps",
+                "project": "AI HRMS Portal Cloud DevOps",
                 "domain": "DevSecOps & Platform",
                 "type": models.EmploymentTypeEnum.FULL_TIME
             }
@@ -172,18 +168,19 @@ def seed_database(drop_existing=False):
                 db.add(prof)
                 db.commit()
             else:
-                u.name = udata["name"]
-                u.email = udata["email"]
-                u.password_hash = auth.get_password_hash(udata["password"])
-                u.role = udata["role"]
-                db.commit()
-                db.refresh(u)
-                
+                # Preserve existing user password, role, and profile modifications in production DB
                 prof = db.query(models.EmployeeProfile).filter(models.EmployeeProfile.user_id == u.id).first()
-                if prof:
-                    prof.assigned_project = udata["project"]
-                    prof.domain = udata["domain"]
-                    prof.employment_type = udata["type"]
+                if not prof:
+                    prof = models.EmployeeProfile(
+                        user_id=u.id,
+                        assigned_project=udata["project"],
+                        tenure_start_date=date(2023, 1, 15),
+                        previous_experience="5+ years in Enterprise Software & Cloud",
+                        education="B.Tech in Computer Science / AI",
+                        domain=udata["domain"],
+                        employment_type=udata["type"]
+                    )
+                    db.add(prof)
                     db.commit()
             created_users[udata["email"].lower()] = u
 
@@ -219,27 +216,27 @@ def seed_database(drop_existing=False):
 
         # 4. Seed Sample Leave Requests
         emp_u = created_users.get("ravi@innowell.com")
-        el_type = db.query(models.LeaveType).filter(models.LeaveType.code == "EL").first()
+        sl_type = db.query(models.LeaveType).filter(models.LeaveType.code == "SL").first()
         gl_type = db.query(models.LeaveType).filter(models.LeaveType.code == "GL").first()
         hr_u = created_users.get("leninkumar@innowell.com")
 
-        if emp_u and el_type:
+        if emp_u and gl_type:
             req1 = db.query(models.LeaveRequest).filter(models.LeaveRequest.user_id == emp_u.id).first()
             if not req1:
                 r1 = models.LeaveRequest(
                     user_id=emp_u.id,
-                    leave_type_id=el_type.id,
+                    leave_type_id=sl_type.id if sl_type else gl_type.id,
                     days_requested=2.0,
                     start_date=date.today() + timedelta(days=5),
                     end_date=date.today() + timedelta(days=6),
                     status=models.LeaveStatusEnum.APPROVED,
-                    ai_drafted_reason="Hi Leninkumar, Requesting 2 day(s) for Earned Leave. Project deliverables and handovers synchronized with team.",
+                    ai_drafted_reason="Hi Leninkumar, Requesting 2 day(s) for Sick Leave. Project deliverables and handovers synchronized with team.",
                     hr_reason="Approved. Ensure code reviews are completed prior to proceeding.",
                     reviewed_by=hr_u.id if hr_u else None
                 )
                 r2 = models.LeaveRequest(
                     user_id=emp_u.id,
-                    leave_type_id=gl_type.id if gl_type else el_type.id,
+                    leave_type_id=gl_type.id,
                     days_requested=1.0,
                     start_date=date.today() + timedelta(days=12),
                     end_date=date.today() + timedelta(days=12),
@@ -256,8 +253,8 @@ def seed_database(drop_existing=False):
             if not m1:
                 target_d = date.today() + timedelta(days=2)
                 mtg1 = models.Meeting(
-                    title="Innowell Architecture & AI Platform Sync",
-                    subject="Innowell Architecture & AI Platform Sync",
+                    title="AI HRMS Portal Architecture & AI Platform Sync",
+                    subject="AI HRMS Portal Architecture & AI Platform Sync",
                     raw_input_text="Meet with Kannan on Tuesday 2 PM for 30 mins",
                     parsed_datetime=datetime.combine(target_d, datetime.strptime("14:00", "%H:%M").time()),
                     organizer_id=emp_u.id,
@@ -313,9 +310,9 @@ def seed_database(drop_existing=False):
                     raised_by=emp_u.id,
                     category="IT Support",
                     severity=models.TicketSeverityEnum.MEDIUM,
-                    description="Innowell GlobalProtect VPN connection drops when connecting to internal build server cluster.",
+                    description="Enterprise GlobalProtect VPN connection drops when connecting to internal build server cluster.",
                     ai_summary="Medium severity VPN network stability issue impacting build server connectivity.",
-                    ai_explanation="AI Diagnosis: Frequent VPN dropouts occur due to idle session timeout mismatch. Recommended Fix: 1. Verify user credentials. 2. Update MTU size. 3. Re-install Innowell SSL certificate bundle.",
+                    ai_explanation="AI Diagnosis: Frequent VPN dropouts occur due to idle session timeout mismatch. Recommended Fix: 1. Verify user credentials. 2. Update MTU size. 3. Re-install AI HRMS Portal SSL certificate bundle.",
                     resolution_remarks=None,
                     status=models.TicketStatusEnum.OPEN,
                     assigned_to=hr_u.id if hr_u else None
@@ -375,15 +372,248 @@ def seed_database(drop_existing=False):
             {"name": "Christmas Day", "date": date(2026, 12, 25), "holiday_type": "Gazetted Holiday"},
         ]
         
-        # Clear existing holidays to ensure clean sync
-        db.query(models.Holiday).delete()
-        for h_data in holidays_data:
-            h_obj = models.Holiday(**h_data)
-            db.add(h_obj)
-        db.commit()
+        # Clear existing holidays only if empty to avoid mutating custom calendar changes
+        if db.query(models.Holiday).count() == 0:
+            for h_data in holidays_data:
+                db.add(models.Holiday(**h_data))
+            db.commit()
+
+        # 10. Seed Enterprise Recruitment Job Postings & Candidates (Idempotent)
+        if db.query(models.JobPosting).count() == 0:
+            admin_u = created_users.get("shanthi@innowell.com")
+            j1 = models.JobPosting(
+                title="Senior GenAI & LangGraph Engineer",
+                department="Artificial Intelligence",
+                location="Bengaluru / Hybrid",
+                employment_type="Full-Time",
+                experience_range="3-6 years",
+                salary_range="20-32 LPA",
+                description="Design and deploy multi-agent LangGraph workflows, RAG pipelines with ChromaDB/OpenAI, and FastAPI microservices.",
+                required_skills=["Python", "FastAPI", "LangChain", "LangGraph", "RAG", "ChromaDB", "OpenAI", "SQL"],
+                status="open",
+                created_by=admin_u.id if admin_u else None,
+            )
+            j2 = models.JobPosting(
+                title="Full-Stack React & Python Engineer",
+                department="Software Engineering",
+                location="Bengaluru / Hybrid",
+                employment_type="Full-Time",
+                experience_range="2-4 years",
+                salary_range="14-22 LPA",
+                description="Build responsive enterprise SaaS dashboards in React, Bootstrap 5, Recharts, and scalable Python FastAPI backends with MySQL.",
+                required_skills=["React", "JavaScript", "Bootstrap", "Python", "FastAPI", "MySQL", "REST API", "Git"],
+                status="open",
+                created_by=admin_u.id if admin_u else None,
+            )
+            j3 = models.JobPosting(
+                title="People Operations & HR Analytics Specialist",
+                department="Human Resources",
+                location="Bengaluru",
+                employment_type="Full-Time",
+                experience_range="2-5 years",
+                salary_range="10-16 LPA",
+                description="Lead employee onboarding, HR compliance, policy administration, payroll reconciliation, and people analytics.",
+                required_skills=["HR Operations", "Recruitment", "Payroll", "Compliance", "Communication"],
+                status="open",
+                created_by=hr_u.id if hr_u else None,
+            )
+            db.add_all([j1, j2, j3])
+            db.commit()
+            db.refresh(j1)
+            db.refresh(j2)
+
+            db.add_all([
+                models.Candidate(
+                    job_id=j1.id,
+                    full_name="Aarav Mehta",
+                    email="aarav.mehta@example.com",
+                    phone="+91 98450 22110",
+                    resume_filename="aarav_mehta_ai_resume.pdf",
+                    resume_text="4 years experience in Python, FastAPI, LangChain, LangGraph, OpenAI, ChromaDB RAG systems, and MySQL.",
+                    parsed_skills=["Python", "FastAPI", "LangChain", "LangGraph", "OpenAI", "ChromaDB", "RAG"],
+                    years_experience=4.0,
+                    ai_match_score=94.5,
+                    ai_match_summary="AI Screening Score: 94.5% for Senior GenAI & LangGraph Engineer (4.0 yrs exp). Strong alignment across LangChain, LangGraph, RAG, and FastAPI.",
+                    stage="interview",
+                    notes="Strong system design round feedback.",
+                ),
+                models.Candidate(
+                    job_id=j1.id,
+                    full_name="Neha Kulkarni",
+                    email="neha.kulkarni@example.com",
+                    phone="+91 98450 33112",
+                    resume_filename="neha_kulkarni_cv.pdf",
+                    resume_text="3 years experience in Python, Machine Learning, NLP, LangChain, and SQL databases.",
+                    parsed_skills=["Python", "Machine Learning", "NLP", "LangChain", "SQL"],
+                    years_experience=3.0,
+                    ai_match_score=78.0,
+                    ai_match_summary="AI Screening Score: 78.0% for Senior GenAI & LangGraph Engineer (3.0 yrs exp). Solid ML/LangChain foundation; assess LangGraph production experience.",
+                    stage="screening",
+                ),
+                models.Candidate(
+                    job_id=j2.id,
+                    full_name="Vikram Rao",
+                    email="vikram.rao@example.com",
+                    phone="+91 98450 44118",
+                    resume_filename="vikram_rao_fullstack.docx",
+                    resume_text="3.5 years building React, JavaScript, Bootstrap, FastAPI, MySQL, and REST API enterprise portals.",
+                    parsed_skills=["React", "JavaScript", "Bootstrap", "FastAPI", "MySQL", "REST API"],
+                    years_experience=3.5,
+                    ai_match_score=91.0,
+                    ai_match_summary="AI Screening Score: 91.0% for Full-Stack React & Python Engineer (3.5 yrs exp). Direct stack match across React, FastAPI, and MySQL.",
+                    stage="offer",
+                ),
+            ])
+            db.commit()
+
+        # 11. Seed Performance OKRs & Appraisals (Idempotent)
+        if db.query(models.PerformanceReview).count() == 0 and emp_u:
+            teja_u = created_users.get("teja@innowell.com")
+            priya_u = created_users.get("priya@innowell.com")
+            reviews_seed = [
+                models.PerformanceReview(
+                    user_id=emp_u.id,
+                    reviewer_id=mgr.id if mgr else None,
+                    review_period="Q4 2026",
+                    okr_title="Deliver AI HRMS Portal Cloud v2.0 API & Microservices",
+                    okr_progress=85,
+                    self_rating=4.5,
+                    manager_rating=4.6,
+                    employee_self_review="Completed FastAPI row-level security migration and reduced API p95 latency by 35%.",
+                    manager_feedback="Consistent execution and strong ownership of backend reliability.",
+                    ai_feedback_summary="Ravi Kumar achieved 85% progress on Mobility Cloud v2.0 with measurable latency gains and strong backend ownership.",
+                    status="reviewed",
+                ),
+            ]
+            if teja_u:
+                reviews_seed.append(
+                    models.PerformanceReview(
+                        user_id=teja_u.id,
+                        reviewer_id=mgr.id if mgr else None,
+                        review_period="Q4 2026",
+                        okr_title="Modernize Enterprise UI Components & Accessibility",
+                        okr_progress=72,
+                        self_rating=4.2,
+                        employee_self_review="Shipped responsive dashboards and dark mode design tokens across core modules.",
+                        status="submitted",
+                    )
+                )
+            if priya_u:
+                reviews_seed.append(
+                    models.PerformanceReview(
+                        user_id=priya_u.id,
+                        reviewer_id=mgr.id if mgr else None,
+                        review_period="Q4 2026",
+                        okr_title="Deploy LangGraph Policy RAG & Candidate Screening Agent",
+                        okr_progress=90,
+                        self_rating=4.8,
+                        manager_rating=4.7,
+                        employee_self_review="Built ChromaDB policy retrieval with page-level citations and automated resume screening.",
+                        manager_feedback="Outstanding AI engineering delivery ahead of sprint milestones.",
+                        ai_feedback_summary="Priya Sharma achieved 90% progress delivering production LangGraph & RAG workflows ahead of schedule.",
+                        status="reviewed",
+                    )
+                )
+            db.add_all(reviews_seed)
+            db.commit()
+
+        # 12. Seed Official HR Policy Documents & Index in ChromaDB RAG (Idempotent)
+        if db.query(models.HRDocument).count() == 0:
+            from ai.rag_engine import index_document_sections
+
+            janani_u = created_users.get("janani@innowell.com")
+            seed_docs = [
+                {
+                    "title": "AI HRMS Portal Leave & Holiday Policy 2026",
+                    "category": "Policy",
+                    "filename": "AI_HRMS_Portal_Leave_Holiday_Policy_2026.txt",
+                    "content": (
+                        "1. Annual Leave Entitlements: Full-time employees receive 12 days of General Leave (GL) per year "
+                        "(accrued at 1 day per month) and 12 days of Sick Leave (SL) per year (1 day per month). "
+                        "Maternity Leave (ML) provides 90 days of paid leave per statutory policy. Leave Without Pay (LWP) requires manager approval.\n\n"
+                        "2. Weekly & Company Offs: Every Sunday is a weekly off. Every 2nd Saturday and 4th Saturday of the month are official company offs. "
+                        "Leave requests falling exclusively on weekends or gazetted holidays do not consume leave quota.\n\n"
+                        "3. Approval Workflow: Employees submit leave via the Agentic Leave portal. Managers (Kannan) or HR Specialists (Janani) "
+                        "and Directors (Leninkumar) review requests within 24 business hours."
+                    ),
+                },
+                {
+                    "title": "AI HRMS Portal Hybrid Work & IT Security Handbook",
+                    "category": "Handbook",
+                    "filename": "AI_HRMS_Portal_Hybrid_IT_Security_Handbook.txt",
+                    "content": (
+                        "1. Hybrid Work Policy: AI HRMS Portal operates a flexible hybrid model with core collaboration hours from 10:00 AM to 4:00 PM IST. "
+                        "Employees must log daily attendance via portal sign-in and clock-out.\n\n"
+                        "2. IT Security & VPN Access: All internal repositories and build clusters require GlobalProtect VPN and MFA. "
+                        "Midfit platform tokens and software licenses are provisioned via the Ticket Support Desk and approved by Kannan, Janani, Leninkumar, or Shanthi.\n\n"
+                        "3. Data Privacy: Payroll and attendance records enforce strict row-level isolation so employees can only view their own compensation data."
+                    ),
+                },
+                {
+                    "title": "Compensation, Payroll & Reimbursement Guidelines",
+                    "category": "Benefits",
+                    "filename": "AI_HRMS_Portal_Payroll_Benefits_Guide.txt",
+                    "content": (
+                        "1. Payroll Cycle: Monthly salaries are disbursed on the last working day of each month. "
+                        "Payslips include Basic Salary, HRA & Special Allowances, and statutory PF/Tax deductions.\n\n"
+                        "2. Medical & Wellness Benefits: Full-time employees are covered under AI HRMS Portal Group Health Insurance (INR 5,00,000 family floater) "
+                        "plus annual preventive health checkups and learning stipends up to INR 25,000 per year."
+                    ),
+                },
+            ]
+            for d_item in seed_docs:
+                doc_obj = models.HRDocument(
+                    title=d_item["title"],
+                    category=d_item["category"],
+                    filename=d_item["filename"],
+                    file_type="TXT",
+                    file_size_bytes=len(d_item["content"].encode("utf-8")),
+                    content_text=d_item["content"],
+                    chunk_count=0,
+                    is_indexed=False,
+                    uploaded_by=janani_u.id if janani_u else None,
+                )
+                db.add(doc_obj)
+                db.commit()
+                db.refresh(doc_obj)
+                chunks = index_document_sections(
+                    doc_id=doc_obj.id,
+                    title=doc_obj.title,
+                    category=doc_obj.category,
+                    filename=doc_obj.filename,
+                    sections=[{"location": "Policy Section 1", "text": d_item["content"]}],
+                )
+                doc_obj.chunk_count = chunks
+                doc_obj.is_indexed = chunks > 0
+                db.commit()
+
+        # 13. Seed Enterprise Announcements & Notifications (Idempotent)
+        if db.query(models.Notification).count() == 0:
+            janani_u = created_users.get("janani@innowell.com")
+            db.add_all([
+                models.Notification(
+                    user_id=None,
+                    title="Welcome to AI HRMS Portal v2.0",
+                    message="Explore new LangGraph AI Policy RAG Q&A, Recruitment ATS, Performance OKRs, Dark Mode, and Executive Analytics.",
+                    category="announcement",
+                    priority="info",
+                    link_tab="documents",
+                    created_by=janani_u.id if janani_u else None,
+                ),
+                models.Notification(
+                    user_id=None,
+                    title="Q4 2026 Performance Appraisal Window Open",
+                    message="Please submit your Q4 OKR progress and self-reviews in the Performance module by December 20, 2026.",
+                    category="performance",
+                    priority="warning",
+                    link_tab="performance",
+                    created_by=janani_u.id if janani_u else None,
+                ),
+            ])
+            db.commit()
 
         print("\n" + "="*75)
-        print(" [SEED COMPLETE] Successfully seeded Innowell Technologies Agentic HRMS database!")
+        print(" [SEED COMPLETE] Successfully seeded AI HRMS Portal database!")
         print(" Authorized Approvers (Can grant Midfit & tool credentials):")
         print(" 1. Admin Approver:   Shanthi@innowell.com    | Password: Shanthi@123")
         print(" 2. HR Approvers:     Janani@innowell.com     | Password: Janani@123")

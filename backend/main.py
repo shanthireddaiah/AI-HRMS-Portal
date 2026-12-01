@@ -1,9 +1,11 @@
 import os
-# pyrefly: ignore [missing-import]
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from database import engine, Base, SessionLocal
+from logging_config import logger
+from ai.llm_provider import get_ai_engine_status
 from routers import (
     auth_router,
     employees_router,
@@ -12,64 +14,86 @@ from routers import (
     tickets_router,
     payroll_attendance_router,
     chatbot_router,
-    microsoft_auth_router
+    microsoft_auth_router,
+    recruitment_router,
+    performance_router,
+    documents_router,
+    notifications_router,
+    analytics_router,
 )
 
-# Initialize Database tables
+# Initialize Database tables (additive & non-destructive)
 Base.metadata.create_all(bind=engine)
 
+
 def ensure_schema_updated():
-    """Ensure newly added columns like attachment_url and attachment_name exist in database tables."""
+    """Ensure newly added columns exist in pre-existing tables without dropping data."""
     try:
         from sqlalchemy import text
+
         with engine.connect() as conn:
-            # Check tickets table columns
-            try:
-                conn.execute(text("ALTER TABLE tickets ADD COLUMN attachment_url LONGTEXT;"))
-            except Exception:
-                pass
-            try:
-                conn.execute(text("ALTER TABLE tickets ADD COLUMN attachment_name VARCHAR(255);"))
-            except Exception:
-                pass
+            for ddl in [
+                "ALTER TABLE tickets ADD COLUMN attachment_url LONGTEXT;",
+                "ALTER TABLE tickets ADD COLUMN attachment_name VARCHAR(255);",
+            ]:
+                try:
+                    conn.execute(text(ddl))
+                except Exception:
+                    pass
             conn.commit()
-    except Exception as e:
-        print(f"[Schema Migration Note] {e}")
+    except Exception as exc:
+        logger.debug("Schema migration check note: %s", exc)
+
 
 ensure_schema_updated()
 
-# Auto seed database if empty on startup
+
 def auto_seed_if_needed():
     try:
         db = SessionLocal()
         import models
+
         user_count = db.query(models.User).count()
+        doc_count = db.query(models.HRDocument).count()
         db.close()
-        if user_count == 0:
-            print("[Startup] Database is empty. Running initial auto-seed...")
+        if user_count == 0 or doc_count == 0:
+            logger.info("[Startup] Seeding missing baseline enterprise data...")
             from seed import seed_database
+
             seed_database(drop_existing=False)
-    except Exception as e:
-        print(f"[Startup Warning] Auto-seed check failed: {e}")
+    except Exception as exc:
+        logger.warning("[Startup Warning] Auto-seed check failed: %s", exc)
+
 
 auto_seed_if_needed()
 
 app = FastAPI(
-    title="Innowell Technologies Agentic AI HRMS API",
-    description="Backend API powering the Innowell Technologies Agentic Human Resource Management System with Gemini AI Integration",
-    version="1.0.0"
+    title="AI HRMS Portal API",
+    description="AI HRMS Portal powered by FastAPI, LangChain, LangGraph, RAG (ChromaDB), and MySQL",
+    version="2.0.0",
 )
 
-# CORS configuration - Allow all origins for seamless Cloud API consumption
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
+    allow_origin_regex=r"https://.*\.onrender\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount Routers
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    if not request.url.path.endswith("/health"):
+        logger.info("%s %s -> %s (%.1f ms)", request.method, request.url.path, response.status_code, elapsed_ms)
+    return response
+
+
+# Existing Core Routers (Preserved)
 app.include_router(auth_router.router)
 app.include_router(employees_router.router)
 app.include_router(leaves_router.router)
@@ -79,21 +103,34 @@ app.include_router(payroll_attendance_router.router)
 app.include_router(chatbot_router.router)
 app.include_router(microsoft_auth_router.router)
 
+# Enterprise Transformation Routers
+app.include_router(recruitment_router.router)
+app.include_router(performance_router.router)
+app.include_router(documents_router.router)
+app.include_router(notifications_router.router)
+app.include_router(analytics_router.router)
+
+
 @app.get("/")
 def root():
+    status_info = get_ai_engine_status()
     return {
         "status": "online",
-        "app": "Innowell Technologies Agentic AI HRMS Portal",
-        "version": "1.0.0",
-        "ai_engine": "Google Gemini Flash 3.7"
+        "app": "AI HRMS Portal",
+        "version": "2.0.0",
+        "ai_engine": status_info["provider"],
+        "model": status_info["model"],
     }
+
 
 @app.get("/health")
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "innowell-hrms-backend"}
+    return {"status": "ok", "service": "innowell-hrms-backend", "version": "2.0.0"}
+
 
 if __name__ == "__main__":
     import uvicorn
+
     port = int(os.getenv("PORT", 8000))
     uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

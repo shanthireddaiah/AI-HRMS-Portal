@@ -1,15 +1,17 @@
-# pyrefly: ignore [missing-import]
-from fastapi import APIRouter, Depends, HTTPException, status
+from datetime import datetime, date, timedelta
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from database import get_db
-import models, schemas, auth
-from datetime import datetime, date
+from config import settings
+from logging_config import record_audit_log
+import models, schemas, auth, security_utils
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
+
 @router.post("/signup", response_model=schemas.TokenResponse)
-def signup(payload: schemas.SignupRequest, db: Session = Depends(get_db)):
+def signup(payload: schemas.SignupRequest, request: Request, db: Session = Depends(get_db)):
     email_clean = payload.email.strip()
     existing = db.query(models.User).filter(func.lower(models.User.email) == email_clean.lower()).first()
     if existing:
@@ -26,30 +28,28 @@ def signup(payload: schemas.SignupRequest, db: Session = Depends(get_db)):
         assigned_role = models.RoleEnum.EMPLOYEE
 
     user = models.User(
-        name=payload.name,
+        name=payload.name.strip(),
         email=email_clean,
         password_hash=auth.get_password_hash(payload.password),
         role=assigned_role,
         phone=payload.phone,
         address=payload.address,
-        is_profile_completed=False
+        is_profile_completed=False,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    # Create associated profile
     profile = models.EmployeeProfile(
         user_id=user.id,
-        assigned_project="Innowell Cloud Platform",
+        assigned_project="AI HRMS Portal Cloud Platform",
         tenure_start_date=date.today(),
         employment_type=models.EmploymentTypeEnum.FULL_TIME,
-        domain="Engineering"
+        domain="Engineering",
     )
     db.add(profile)
     db.commit()
 
-    # Seed initial leave balances for new user
     leave_types = db.query(models.LeaveType).all()
     curr_month = datetime.utcnow().strftime("%Y-%m")
     for lt in leave_types:
@@ -57,11 +57,10 @@ def signup(payload: schemas.SignupRequest, db: Session = Depends(get_db)):
             user_id=user.id,
             leave_type_id=lt.id,
             remaining_days=float(lt.default_annual_quota),
-            month_year=curr_month
+            month_year=curr_month,
         )
         db.add(lb)
 
-    # Seed initial payroll record for new user
     base_sal = 95000.0 if user.role == models.RoleEnum.EMPLOYEE else 145000.0
     pr = models.Payroll(
         user_id=user.id,
@@ -69,10 +68,20 @@ def signup(payload: schemas.SignupRequest, db: Session = Depends(get_db)):
         allowances=12500.0,
         deductions=8200.0,
         net_pay=base_sal + 12500.0 - 8200.0,
-        pay_period=datetime.utcnow().strftime("%B %Y")
+        pay_period=datetime.utcnow().strftime("%B %Y"),
     )
     db.add(pr)
     db.commit()
+
+    record_audit_log(
+        db,
+        action="USER_SIGNUP",
+        resource="auth",
+        user_id=user.id,
+        user_email=user.email,
+        details=f"Registered user with role {user.role.value}",
+        ip_address=request.client.host if request.client else None,
+    )
 
     access_token = auth.create_access_token(data={"sub": str(user.id), "role": user.role.value})
     return {
@@ -83,29 +92,37 @@ def signup(payload: schemas.SignupRequest, db: Session = Depends(get_db)):
             "name": user.name,
             "email": user.email,
             "role": user.role.value,
-            "is_profile_completed": user.is_profile_completed
-        }
+            "is_profile_completed": user.is_profile_completed,
+        },
     }
 
+
 @router.post("/login", response_model=schemas.TokenResponse)
-def login(payload: schemas.LoginRequest, db: Session = Depends(get_db)):
+def login(payload: schemas.LoginRequest, request: Request, db: Session = Depends(get_db)):
     email_clean = payload.email.strip()
     user = db.query(models.User).filter(func.lower(models.User.email) == email_clean.lower()).first()
     if not user or not auth.verify_password(payload.password, user.password_hash):
+        record_audit_log(
+            db,
+            action="LOGIN_FAILED",
+            resource="auth",
+            user_email=email_clean,
+            details="Invalid credentials attempt",
+            ip_address=request.client.host if request.client else None,
+        )
         raise HTTPException(status_code=400, detail="Invalid email or password")
 
-    # Record attendance log on login safely
     try:
         today = date.today()
         att = db.query(models.Attendance).filter(
             models.Attendance.user_id == user.id,
-            models.Attendance.date == today
+            models.Attendance.date == today,
         ).first()
         if not att:
             att = models.Attendance(
                 user_id=user.id,
                 login_time=datetime.utcnow(),
-                date=today
+                date=today,
             )
             db.add(att)
             db.commit()
@@ -113,6 +130,16 @@ def login(payload: schemas.LoginRequest, db: Session = Depends(get_db)):
         print(f"[Attendance Warning] Could not log attendance: {e}")
         db.rollback()
 
+    record_audit_log(
+        db,
+        action="USER_LOGIN",
+        resource="auth",
+        user_id=user.id,
+        user_email=user.email,
+        details=f"Authenticated session ({user.role.value})",
+        ip_address=request.client.host if request.client else None,
+    )
+
     access_token = auth.create_access_token(data={"sub": str(user.id), "role": user.role.value})
     return {
         "access_token": access_token,
@@ -122,9 +149,10 @@ def login(payload: schemas.LoginRequest, db: Session = Depends(get_db)):
             "name": user.name,
             "email": user.email,
             "role": user.role.value,
-            "is_profile_completed": user.is_profile_completed
-        }
+            "is_profile_completed": user.is_profile_completed,
+        },
     }
+
 
 @router.get("/me", response_model=schemas.UserOut)
 def get_current_user_profile(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(get_db)):
@@ -151,23 +179,89 @@ def get_current_user_profile(current_user: models.User = Depends(auth.get_curren
         previous_experience=profile.previous_experience if profile else None,
         education=profile.education if profile else None,
         domain=profile.domain if profile else None,
-        employment_type=profile.employment_type if profile else models.EmploymentTypeEnum.FULL_TIME
+        employment_type=profile.employment_type if profile else models.EmploymentTypeEnum.FULL_TIME,
     )
 
+
 @router.post("/forgot-password")
-def forgot_password(payload: schemas.ForgotPasswordRequest, db: Session = Depends(get_db)):
-    user = db.query(models.User).filter(models.User.email == payload.email).first()
+def forgot_password(payload: schemas.ForgotPasswordRequest, request: Request, db: Session = Depends(get_db)):
+    email_clean = payload.email.strip()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_clean.lower()).first()
     if not user:
         raise HTTPException(status_code=404, detail="Corporate email address not found in system")
-    return {"message": f"Verified corporate account for {payload.email}. Proceed to set a new password."}
+
+    # Invalidate prior unused tokens
+    db.query(models.PasswordResetToken).filter(
+        models.PasswordResetToken.user_id == user.id,
+        models.PasswordResetToken.used == False,
+    ).update({"used": True})
+
+    otp, token_hash = security_utils.generate_reset_otp()
+    reset_entry = models.PasswordResetToken(
+        user_id=user.id,
+        token_hash=token_hash,
+        expires_at=datetime.utcnow() + timedelta(minutes=15),
+        used=False,
+    )
+    db.add(reset_entry)
+    db.commit()
+
+    record_audit_log(
+        db,
+        action="PASSWORD_RESET_REQUESTED",
+        resource="auth",
+        user_id=user.id,
+        user_email=user.email,
+        details="Issued 15-minute verification code",
+        ip_address=request.client.host if request.client else None,
+    )
+
+    response = {
+        "message": f"A 6-digit verification code has been issued for {user.email} (valid for 15 minutes).",
+        "expires_in_minutes": 15,
+    }
+    if settings.APP_ENV.lower() != "production":
+        response["dev_verification_code"] = otp
+    return response
+
 
 @router.post("/reset-password")
-def reset_password(payload: schemas.ResetPasswordRequest, db: Session = Depends(get_db)):
-    user = db.query(models.User).filter(models.User.email == payload.email).first()
+def reset_password(payload: schemas.ResetPasswordRequest, request: Request, db: Session = Depends(get_db)):
+    email_clean = payload.email.strip()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_clean.lower()).first()
     if not user:
         raise HTTPException(status_code=404, detail="Corporate email address not found")
-    
+
+    if not payload.verification_code:
+        raise HTTPException(status_code=400, detail="Verification code is required to reset password.")
+
+    code_hash = security_utils.hash_token(payload.verification_code)
+    token_row = (
+        db.query(models.PasswordResetToken)
+        .filter(
+            models.PasswordResetToken.user_id == user.id,
+            models.PasswordResetToken.token_hash == code_hash,
+            models.PasswordResetToken.used == False,
+            models.PasswordResetToken.expires_at >= datetime.utcnow(),
+        )
+        .order_by(models.PasswordResetToken.created_at.desc())
+        .first()
+    )
+    if not token_row:
+        raise HTTPException(status_code=400, detail="Invalid or expired verification code.")
+
+    token_row.used = True
     user.password_hash = auth.get_password_hash(payload.new_password)
     db.commit()
     db.refresh(user)
+
+    record_audit_log(
+        db,
+        action="PASSWORD_RESET_COMPLETED",
+        resource="auth",
+        user_id=user.id,
+        user_email=user.email,
+        details="Password updated after verification",
+        ip_address=request.client.host if request.client else None,
+    )
     return {"message": "Password reset successfully. You may now log in with your new password."}

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 import models, schemas, auth, ai_agent, agentic_services
 
-router = APIRouter(prefix="/api/chatbot", tags=["Innowell Chatbot"])
+router = APIRouter(prefix="/api/chatbot", tags=["AI HRMS Portal Chatbot"])
 
 # Helper to generate dynamic upcoming date examples for chatbot prompts
 def get_dynamic_date_examples() -> tuple[str, str, str, str]:
@@ -198,7 +198,7 @@ def chat_with_assistant(
     # Check for logout / signout request
     if clean_msg in ["logout", "log out", "logoug", "signout", "sign out", "exit", "log off", "logoff", "disconnect"]:
         return {
-            "response": f"Goodbye {current_user.name}! Logging you out of the Innowell HRMS Portal now...",
+            "response": f"Goodbye {current_user.name}! Logging you out of the AI HRMS Portal now...",
             "intent": "logout",
             "logout": True,
             "state": {}
@@ -808,7 +808,7 @@ def chat_with_assistant(
         "name": current_user.name,
         "email": current_user.email,
         "role": current_user.role.value,
-        "assigned_project": profile.assigned_project if profile else "Innowell Cloud Platform"
+        "assigned_project": profile.assigned_project if profile else "AI HRMS Portal Cloud Platform"
     }
 
     reply = ai_agent.run_innowell_chatbot(
