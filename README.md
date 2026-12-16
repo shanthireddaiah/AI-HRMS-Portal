@@ -62,8 +62,70 @@ A full-stack enterprise **AI Human Resource Management System (AI HRMS Portal)**
 
 - **Frontend:** React.js (Vite), Vanilla CSS (CSS Custom Properties Tokens), Lucide Icons
 - **Backend:** Python (FastAPI), SQLAlchemy, PyMySQL, PyJWT, Bcrypt
-- **Database:** MySQL (`innowell_hrms` database)
+- **Database:** MySQL 8.0 (`innowell_hrms` database, `utf8mb4` / `InnoDB`)
 - **AI Integration:** Google Gemini 3.7 Flash API (`GEMINI_API_KEY` configured in `.env`)
+
+---
+
+## 🗄️ MySQL Database Architecture & SQL Implementation
+
+The application uses **MySQL 8.0** as its sole relational database engine (configured in `backend/config.py`, `backend/database.py`, and `backend/models.py` via SQLAlchemy + PyMySQL, with strict rejection of SQLite/PostgreSQL URLs and optional SSL/TLS support for Cloud MySQL).
+
+### SQL Scripts (`database/`)
+
+| File | Purpose |
+|---|---|
+| [`database/schema.sql`](database/schema.sql) | Creates the `innowell_hrms` database and all **18 InnoDB tables** with `PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY` (`ON DELETE CASCADE` / `SET NULL`), `INDEX`, and `CHECK` constraints matching `backend/models.py` and `backend/main.py`. |
+| [`database/sample_data.sql`](database/sample_data.sql) | Inserts **fictional sample HRMS records** across all core tables for local testing and assessment (uses placeholder bcrypt hashes and `@example.com` addresses; no real credentials or private data). |
+| [`database/queries.sql`](database/queries.sql) | Demonstrates the core **SELECT, JOIN, AGGREGATION, INSERT, UPDATE, and DELETE** operations corresponding to the FastAPI routers (`employees`, `leaves`, `payroll`, `attendance`, `tickets`, `meetings`, `recruitment`, `performance`, `notifications`, `analytics`). |
+
+### Database Structure & Key Relationships (18 Tables)
+
+- **Identity, RBAC & Org Hierarchy:**
+  - `users` (`id`, `email` UNIQUE, `role` ENUM, `is_profile_completed`)
+  - `employee_profiles` (`user_id` 1:1 FK → `users.id` `ON DELETE CASCADE`, `manager_id` self-referencing FK → `users.id`)
+  - `password_reset_tokens` (`user_id` FK → `users.id` `ON DELETE CASCADE`)
+  - `microsoft_tokens` (`user_id` 1:1 FK → `users.id` `ON DELETE CASCADE`)
+  - `audit_logs` (`user_id` FK → `users.id` `ON DELETE SET NULL`)
+- **Leave & Holiday Management:**
+  - `leave_types` (`code` UNIQUE: `GL`, `SL`, `ML`, `LWP`)
+  - `leave_balances` (`user_id` FK → `users.id`, `leave_type_id` FK → `leave_types.id`)
+  - `leave_requests` (`user_id` FK → `users.id`, `leave_type_id` FK → `leave_types.id`, `reviewed_by` FK → `users.id`)
+  - `holidays` (indexed by `date`)
+- **Payroll, Attendance, Meetings & Support:**
+  - `payroll` (`user_id` FK → `users.id` `ON DELETE CASCADE`) — enforces row-level isolation (`WHERE user_id = ?`) for Employee-role requests
+  - `attendance` (`user_id` FK → `users.id` `ON DELETE CASCADE`, indexed by `date`)
+  - `meetings` (`organizer_id` FK → `users.id`, `attendee_id` FK → `users.id`, `participants_json` JSON)
+  - `tickets` (`raised_by` FK → `users.id`, `assigned_to` FK → `users.id`, `attachment_url` `LONGTEXT`)
+- **Enterprise ATS, Performance, RAG & Notifications:**
+  - `job_postings` (`created_by` FK → `users.id`, `required_skills` JSON) → `candidates` (`job_id` FK → `job_postings.id` `ON DELETE CASCADE`, `resume_text` `LONGTEXT`, `parsed_skills` JSON)
+  - `performance_reviews` (`user_id` FK → `users.id`, `reviewer_id` FK → `users.id`)
+  - `hr_documents` (`uploaded_by` FK → `users.id`, `content_text` `LONGTEXT`) — source of truth for ChromaDB RAG re-hydration
+  - `notifications` (`user_id` nullable FK → `users.id`; `NULL` represents company-wide announcements, `created_by` FK → `users.id`)
+
+### MySQL Setup Instructions (SQL Scripts)
+
+Ensure **MySQL 8.0+** is running, then execute the SQL scripts in order from the repository root:
+
+```bash
+# 1. Create the database, tables, constraints, and indexes
+mysql -u <your_mysql_user> -p < database/schema.sql
+
+# 2. Load fictional sample HRMS records
+mysql -u <your_mysql_user> -p < database/sample_data.sql
+
+# 3. Verify core SELECT, JOIN, analytics, and transactional CRUD queries
+mysql -u <your_mysql_user> -p < database/queries.sql
+```
+
+> **Automatic App-Level Sync:** When starting the FastAPI server (`uvicorn main:app`), `backend/database.py` verifies MySQL connectivity (`SELECT 1`), `backend/main.py` runs `Base.metadata.create_all(bind=engine)` and `ensure_schema_updated()`, and `backend/seed.py` seeds baseline data idempotently if tables are empty.
+
+### Important SQL Operations Highlighted in `database/queries.sql`
+
+- **Multi-Table & Self-Joins:** Joining `users`, `employee_profiles`, and manager `users` for the directory; joining `leave_requests`, `leave_types`, and reviewer `users`; joining `candidates` with `job_postings`.
+- **RBAC Row-Level Isolation:** Filtering `payroll`, `attendance`, `leave_requests`, and `tickets` by `user_id` / `raised_by` for standard `EMPLOYEE` sessions.
+- **Transactional Leave Approval:** Using `START TRANSACTION` / `COMMIT` to atomically update `leave_requests.status`, deduct `leave_balances.remaining_days` (`GREATEST(0.0, remaining_days - days)`), and insert a `notifications` record.
+- **Workforce Analytics Aggregations:** `GROUP BY`, `COUNT`, `SUM`, and `AVG` queries across domain headcount, leave distribution, ticket workload, recruitment funnel stages, OKR progress, and payroll spend.
 
 ---
 
