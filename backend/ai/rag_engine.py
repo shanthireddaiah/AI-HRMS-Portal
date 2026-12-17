@@ -10,7 +10,7 @@ from config import settings
 from logging_config import logger
 from ai.llm_provider import get_openai_embeddings, invoke_llm_text
 
-COLLECTION_NAME = "innowell_hr_policies"
+COLLECTION_NAME = "ai_hrms_hr_policies"
 
 
 class HybridSemanticEmbeddingFunction(EmbeddingFunction):

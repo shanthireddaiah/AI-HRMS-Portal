@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api';
 import StatusChip from '../components/StatusChip';
-import { Sparkles, Calendar, Plus, CheckCircle, XCircle, AlertCircle, ShieldCheck, Zap, Info, RotateCw } from 'lucide-react';
+import { Sparkles, Calendar, CheckCircle, XCircle, ShieldCheck, Zap, RotateCw } from 'lucide-react';
 
 export default function LeaveManagement() {
   const { user } = useAuth();

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import RedirectResponse
 from typing import Dict, Any
 from config import settings

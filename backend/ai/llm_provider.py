@@ -143,7 +143,7 @@ def get_ai_engine_status() -> Dict[str, Any]:
         model = settings.GEMINI_MODEL
     else:
         provider = "Local Enterprise AI Engine (Rule + Semantic Vector Fallback)"
-        model = "innowell-hybrid-v2"
+        model = "aihrms-hybrid-v2"
 
     return {
         "provider": provider,

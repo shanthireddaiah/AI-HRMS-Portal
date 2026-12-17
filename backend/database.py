@@ -54,8 +54,8 @@ def get_working_engine():
         print(f"[Database Note] Secondary MySQL connection failed: {e2}")
 
     # Attempt 3: SQLite fallback
-    print("[Database Info] Falling back to SQLite database './innowell_hrms.db' for instant cloud/local preview.")
-    sqlite_url = "sqlite:///./innowell_hrms.db"
+    print("[Database Info] Falling back to SQLite database './ai_hrms.db' for instant cloud/local preview.")
+    sqlite_url = "sqlite:///./ai_hrms.db"
     return create_engine(sqlite_url, connect_args={"check_same_thread": False}, echo=False)
 
 engine = get_working_engine()

@@ -2,12 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api';
 import { 
-  Bot, Send, X, Sparkles, CalendarDays, LifeBuoy, 
-  UserCheck, Receipt, Clock, CheckCircle2, AlertTriangle, ShieldCheck,
-  Paperclip, Upload, FileText, Image as ImageIcon, FileUp, ExternalLink, Key
+  Send, X, Sparkles, 
+  CheckCircle2, AlertTriangle, ShieldCheck,
+  Paperclip, Upload, FileText, FileUp, ExternalLink
 } from 'lucide-react';
 
-export default function InnowellChatbot({ isOpen, onClose }) {
+export default function HrmsChatbot({ isOpen, onClose }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState([
     {
@@ -173,7 +173,7 @@ export default function InnowellChatbot({ isOpen, onClose }) {
 
       if (res.logout || res.intent === 'logout') {
         setTimeout(() => {
-          localStorage.removeItem('innowell_jwt_token');
+          localStorage.removeItem('hrms_jwt_token');
           window.location.href = '/login';
         }, 1000);
       }

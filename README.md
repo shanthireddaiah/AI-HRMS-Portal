@@ -7,11 +7,11 @@ A full-stack enterprise **AI Human Resource Management System (AI HRMS Portal)**
 ## 🌟 Key Features
 
 1. **Role-Based Access Control (RBAC)**
-   - **System Admin (`Shanthi@innowell.com`)**: Full enterprise administration, system governance, and operational approvals.
-   - **HR Specialist (`Janani@innowell.com`)**: Global people operations, leave management, and support ticket resolution.
-   - **Director (`Leninkumar@innowell.com`)**: Executive authority, department oversight, and high-level approvals.
-   - **Manager (`Kannan@innowell.com`)**: Team leadership, project sprint direction, and leave approvals.
-   - **Employees (`ravi@innowell.com`, `teja@innowell.com`, `priya@innowell.com`, `suchi@innowell.com`)**: Company directory access, personal profile, live leave quotas, 1-click AI leave applications, support tickets, and meeting scheduler.
+   - **System Admin (`Shanthi@aihrms.com`)**: Full enterprise administration, system governance, and operational approvals.
+   - **HR Specialist (`Krishna@aihrms.com`)**: Global people operations, leave management, and support ticket resolution.
+   - **Director (`Seetha@aihrms.com`)**: Executive authority, department oversight, and high-level approvals.
+   - **Manager (`Elon@aihrms.com`)**: Team leadership, project sprint direction, and leave approvals.
+   - **Employees (`ravi@aihrms.com`, `teja@aihrms.com`, `priya@aihrms.com`, `suchi@aihrms.com`)**: Company directory access, personal profile, live leave quotas, 1-click AI leave applications, support tickets, and meeting scheduler.
 
 2. **Ultra-Fast Agentic AI Workflows (Powered by Google Gemini 3.7 Flash)**
    - **AI HRMS Portal Assistant (Embedded Chatbot)**: High-speed conversational AI assistant powered by LangGraph & Policy RAG with instant date calculation, holiday interception, and fallback engine.
@@ -62,7 +62,7 @@ A full-stack enterprise **AI Human Resource Management System (AI HRMS Portal)**
 
 - **Frontend:** React.js (Vite), Vanilla CSS (CSS Custom Properties Tokens), Lucide Icons
 - **Backend:** Python (FastAPI), SQLAlchemy, PyMySQL, PyJWT, Bcrypt
-- **Database:** MySQL 8.0 (`innowell_hrms` database, `utf8mb4` / `InnoDB`)
+- **Database:** MySQL 8.0 (`ai_hrms` database, `utf8mb4` / `InnoDB`)
 - **AI Integration:** Google Gemini 3.7 Flash API (`GEMINI_API_KEY` configured in `.env`)
 
 ---
@@ -75,7 +75,7 @@ The application uses **MySQL 8.0** as its sole relational database engine (confi
 
 | File | Purpose |
 |---|---|
-| [`database/schema.sql`](database/schema.sql) | Creates the `innowell_hrms` database and all **18 InnoDB tables** with `PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY` (`ON DELETE CASCADE` / `SET NULL`), `INDEX`, and `CHECK` constraints matching `backend/models.py` and `backend/main.py`. |
+| [`database/schema.sql`](database/schema.sql) | Creates the `ai_hrms` database and all **18 InnoDB tables** with `PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY` (`ON DELETE CASCADE` / `SET NULL`), `INDEX`, and `CHECK` constraints matching `backend/models.py` and `backend/main.py`. |
 | [`database/sample_data.sql`](database/sample_data.sql) | Inserts **fictional sample HRMS records** across all core tables for local testing and assessment (uses placeholder bcrypt hashes and `@example.com` addresses; no real credentials or private data). |
 | [`database/queries.sql`](database/queries.sql) | Demonstrates the core **SELECT, JOIN, AGGREGATION, INSERT, UPDATE, and DELETE** operations corresponding to the FastAPI routers (`employees`, `leaves`, `payroll`, `attendance`, `tickets`, `meetings`, `recruitment`, `performance`, `notifications`, `analytics`). |
 
@@ -140,12 +140,12 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=root
-DB_NAME=innowell_hrms
-JWT_SECRET=innowell_hrms_super_secret_jwt_key_2026_agentic_ai
-ADMIN_EMAIL=Shanthi@innowell.com
+DB_NAME=ai_hrms
+JWT_SECRET=ai_hrms_super_secret_jwt_key_2026_agentic_ai
+ADMIN_EMAIL=Shanthi@aihrms.com
 ADMIN_PASSWORD=Shanthi@123
-HR_EMAIL=Leninkumar@innowell.com
-HR_PASSWORD=Lenin@123
+HR_EMAIL=Krishna@aihrms.com
+HR_PASSWORD=Krishna@123
 PORT=8000
 FRONTEND_URL=http://localhost:5173
 ```
@@ -180,16 +180,16 @@ Open `http://localhost:5173` in your browser.
 ### Designated Approvers:
 | Role | Name | Email ID | Default Password | Authority |
 |---|---|---|---|---|
-| **System Admin** | Shanthireddaiah Nimmakayala | `Shanthi@innowell.com` | `Shanthi@123` | Full Admin & Operations Approver |
-| **HR Specialist** | Janani | `Janani@innowell.com` | `Janani@123` | HR & People Operations |
-| **Director** | Leninkumar | `Leninkumar@innowell.com` | `Lenin@123` | Director & Executive Approver |
-| **Manager** | Kannan | `Kannan@innowell.com` | `Kannan@123` | Manager & Team Approvals |
+| **System Admin** | Shanthireddaiah Nimmakayala | `Shanthi@aihrms.com` | `Shanthi@123` | Full Admin & Operations Approver |
+| **HR Specialist** | Krishna | `Krishna@aihrms.com` | `Krishna@123` | HR & People Operations |
+| **Director** | Seetha | `Seetha@aihrms.com` | `Seetha@123` | Director & Executive Approver |
+| **Manager** | Elon | `Elon@aihrms.com` | `Elon@123` | Manager & Team Approvals |
 
 ### Employees:
 | Role | Name | Email ID | Default Password |
 |---|---|---|---|
-| **Employee** | Ravi Kumar | `ravi@innowell.com` | `Employee123!` |
-| **Employee** | Teja Reddy | `teja@innowell.com` | `Employee123!` |
-| **Employee** | Priya Sharma | `priya@innowell.com` | `Employee123!` |
-| **Employee** | Suchitra Suchi | `suchi@innowell.com` | `Employee123!` |
+| **Employee** | Ravi Kumar | `ravi@aihrms.com` | `Employee123!` |
+| **Employee** | Teja Reddy | `teja@aihrms.com` | `Employee123!` |
+| **Employee** | Priya Sharma | `priya@aihrms.com` | `Employee123!` |
+| **Employee** | Suchitra Suchi | `suchi@aihrms.com` | `Employee123!` |
 

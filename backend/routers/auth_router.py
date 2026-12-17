@@ -18,11 +18,13 @@ def signup(payload: schemas.SignupRequest, request: Request, db: Session = Depen
         raise HTTPException(status_code=400, detail="Email already registered")
 
     email_lower = email_clean.lower()
-    if email_lower in ["shanthi@innowell.com", "shanthireddaiahnimmakayala@innowell.com", "admin@innowell.com"]:
+    if email_lower in ["shanthi@aihrms.com", "shanthireddaiahnimmakayala@aihrms.com", "admin@aihrms.com"]:
         assigned_role = models.RoleEnum.ADMIN
-    elif email_lower in ["leninkumar@innowell.com", "janani@innowell.com", "hr@innowell.com"]:
+    elif email_lower in ["seetha@aihrms.com", "director@aihrms.com"]:
+        assigned_role = models.RoleEnum.DIRECTOR
+    elif email_lower in ["krishna@aihrms.com", "hr@aihrms.com"]:
         assigned_role = models.RoleEnum.HR
-    elif email_lower in ["kannan@innowell.com", "manager@innowell.com"]:
+    elif email_lower in ["elon@aihrms.com", "manager@aihrms.com"]:
         assigned_role = models.RoleEnum.MANAGER
     else:
         assigned_role = models.RoleEnum.EMPLOYEE

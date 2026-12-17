@@ -9,7 +9,7 @@ const ThemeContext = createContext({
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('innowell_theme') || 'light';
+      return localStorage.getItem('hrms_theme') || 'light';
     } catch {
       return 'light';
     }
@@ -20,7 +20,7 @@ export function ThemeProvider({ children }) {
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-bs-theme', theme);
     try {
-      localStorage.setItem('innowell_theme', theme);
+      localStorage.setItem('hrms_theme', theme);
     } catch {
       // ignore storage errors
     }

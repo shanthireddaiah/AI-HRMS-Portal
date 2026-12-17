@@ -84,7 +84,7 @@ export default function Sidebar({
       <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-logo">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-            <div className="innowell-logo-badge" style={{ fontSize: '0.92rem' }}>AI</div>
+            <div className="hrms-logo-badge" style={{ fontSize: '0.92rem' }}>AI</div>
             {!collapsed && (
               <div style={{ overflow: 'hidden' }}>
                 <div className="brand-text-title">AI HRMS Portal</div>

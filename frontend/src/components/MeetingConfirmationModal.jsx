@@ -1,5 +1,5 @@
 import React from 'react';
-import { Video, Calendar, Clock, User, Mail, Sparkles, CheckCircle, XCircle } from 'lucide-react';
+import { Video, XCircle } from 'lucide-react';
 
 export default function MeetingConfirmationModal({ meetingDetails, onConfirm, onBack, submitting }) {
   if (!meetingDetails) return null;

@@ -1,8 +1,7 @@
 # pyrefly: ignore [missing-import]
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from datetime import datetime
 from database import get_db
 import models, schemas, auth, ai_agent, agentic_services
 from datetime import datetime, date, timedelta

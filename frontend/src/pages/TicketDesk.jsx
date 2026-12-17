@@ -3,9 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api';
 import StatusChip from '../components/StatusChip';
 import { 
-  Sparkles, LifeBuoy, Plus, CheckCircle, Clock, AlertTriangle, 
-  X, RotateCw, Paperclip, FileText, Image as ImageIcon, FileUp, ExternalLink,
-  Pause, Play, ShieldAlert, CheckCircle2
+  Sparkles, LifeBuoy, Plus, 
+  X, RotateCw, Paperclip, FileUp,
+  Pause, Play, CheckCircle2
 } from 'lucide-react';
 
 export default function TicketDesk() {

@@ -1,5 +1,5 @@
 import re
-from typing import Any, Dict, List, Optional, TypedDict
+from typing import Any, Dict, List, TypedDict
 from langgraph.graph import StateGraph, START, END
 from ai.llm_provider import invoke_llm_json, invoke_llm_text
 from ai.rag_engine import query_hr_policies

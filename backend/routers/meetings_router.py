@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
 from datetime import datetime, date, timedelta
@@ -315,7 +315,7 @@ def list_meetings(
     for m in meetings:
         org = db.query(models.User).filter(models.User.id == m.organizer_id).first()
         att = db.query(models.User).filter(models.User.id == m.attendee_id).first() if m.attendee_id else None
-        default_teams_url = f"https://teams.microsoft.com/l/meetup-join/19-meeting-{m.id:04d}@thread.v2/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d"
+        default_teams_url = f"https://teams.microsoft.com/l/meetup-join/19-meeting-{m.id:04d}@thread.v2/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d"
         join_url = m.teams_join_url or default_teams_url
         creds = generate_teams_credentials(m.id)
 

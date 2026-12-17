@@ -18,7 +18,7 @@ def configure_logging() -> logging.Logger:
     # Reduce noisy third-party loggers
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("chromadb").setLevel(logging.WARNING)
-    return logging.getLogger("innowell.hrms")
+    return logging.getLogger("ai.hrms")
 
 
 logger = configure_logging()

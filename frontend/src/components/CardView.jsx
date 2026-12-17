@@ -1,6 +1,6 @@
 import React from 'react';
 import StatusChip from './StatusChip';
-import { Mail, Phone, Briefcase, UserCheck } from 'lucide-react';
+import { Mail, Briefcase, UserCheck } from 'lucide-react';
 
 export default function CardView({ data }) {
   if (!data || data.length === 0) {

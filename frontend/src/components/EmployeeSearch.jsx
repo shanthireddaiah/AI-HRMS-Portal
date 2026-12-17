@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../api';
-import { Search, UserCheck, X, Building, Mail, Hash, Briefcase } from 'lucide-react';
+import { Search, X, Building, Mail, Hash, Briefcase } from 'lucide-react';
 
 export default function EmployeeSearch({ selectedEmployee, onSelectEmployee }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -117,7 +117,7 @@ export default function EmployeeSearch({ selectedEmployee, onSelectEmployee }) {
             <input
               type="text"
               className="form-input"
-              placeholder="Type a name or email (e.g. Ravi, Janani, Kannan)..."
+              placeholder="Type a name or email (e.g. Ravi, Krishna, Elon)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onFocus={() => searchTerm.trim() && setIsOpen(true)}

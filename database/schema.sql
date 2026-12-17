@@ -18,11 +18,11 @@
 --   and the FastAPI + SQLAlchemy backend.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS `innowell_hrms`
+CREATE DATABASE IF NOT EXISTS `ai_hrms`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `innowell_hrms`;
+USE `ai_hrms`;
 
 SET NAMES utf8mb4;
 

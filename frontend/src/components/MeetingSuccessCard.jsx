@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, ExternalLink, Calendar, Copy, Check, Video } from 'lucide-react';
+import { CheckCircle, Calendar, Copy, Check, Video } from 'lucide-react';
 
 export default function MeetingSuccessCard({ meeting, onScheduleAnother, onJoinRoom }) {
   const [copied, setCopied] = useState(false);

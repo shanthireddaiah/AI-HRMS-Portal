@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../api';
-import { Briefcase, UserPlus, Plus, Sparkles, Upload, FileText, MapPin, Award } from 'lucide-react';
+import { Briefcase, UserPlus, Plus, Sparkles, Upload, MapPin, Award } from 'lucide-react';
 
 export default function RecruitmentATS() {
   const [jobs, setJobs] = useState([]);

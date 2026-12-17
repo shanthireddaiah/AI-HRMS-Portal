@@ -72,7 +72,7 @@ export default function ForgotPassword({ onSwitchToLogin }) {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-shell-bg)', padding: '20px' }}>
       <div className="card" style={{ width: '100%', maxWidth: '440px', padding: '32px', boxShadow: 'var(--shadow-lg)' }}>
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-          <div className="innowell-logo-badge" style={{ margin: '0 auto 12px auto', width: '48px', height: '48px' }}>
+          <div className="hrms-logo-badge" style={{ margin: '0 auto 12px auto', width: '48px', height: '48px' }}>
             <KeyRound size={22} />
           </div>
           <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--color-heading)' }}>Reset Your Password</h2>
@@ -97,7 +97,7 @@ export default function ForgotPassword({ onSwitchToLogin }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@innowell.com"
+                placeholder="name@aihrms.com"
               />
             </div>
 

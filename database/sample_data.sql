@@ -11,7 +11,7 @@
 --   3. database/queries.sql
 -- ============================================================================
 
-USE `innowell_hrms`;
+USE `ai_hrms`;
 
 SET NAMES utf8mb4;
 

@@ -1,5 +1,4 @@
 import os
-import json
 import urllib.parse
 import httpx
 from typing import Dict, Any, Optional
@@ -122,7 +121,7 @@ def create_microsoft_teams_meeting(
 
     # Enterprise Fallback / Standard MS Teams format payload
     mock_meeting_id = f"19-meeting-{os.urandom(8).hex()}@thread.v2"
-    teams_join_url = f"https://teams.microsoft.com/l/meetup-join/{mock_meeting_id}/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d"
+    teams_join_url = f"https://teams.microsoft.com/l/meetup-join/{mock_meeting_id}/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d"
     
     return {
         "success": True,

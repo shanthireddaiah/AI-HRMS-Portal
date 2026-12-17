@@ -1,4 +1,4 @@
-/* Innowell Enterprise AI HRMS Design System (Google Workspace + Microsoft 365 Inspired) */
+/* AI HRMS Enterprise Design System (Google Workspace + Microsoft 365 Inspired) */
 :root {
   --color-primary: #2563EB;
   --color-primary-hover: #1D4ED8;
@@ -187,7 +187,7 @@ body {
   margin-bottom: 14px;
 }
 
-.innowell-logo-badge {
+.hrms-logo-badge {
   width: 38px;
   height: 38px;
   border-radius: var(--radius-md);

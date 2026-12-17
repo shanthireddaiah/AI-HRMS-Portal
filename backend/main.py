@@ -126,7 +126,7 @@ def root():
 @app.get("/health")
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "innowell-hrms-backend", "version": "2.0.0"}
+    return {"status": "ok", "service": "ai-hrms-backend", "version": "2.0.0"}
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ def get_leave_eligibility_and_draft(
     user_notes: str = "",
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
-    hr_name: str = "Leninkumar",
+    hr_name: str = "Seetha",
 ) -> Dict[str, Any]:
     system_prompt = (
         "You are AI HRMS Portal Agentic Assistant. Generate a concise, crisp, highly professional 1-2 sentence leave application statement. "
@@ -109,7 +109,7 @@ Write a 2-sentence respectful corporate HR response starting with 'Dear {employe
 # ----------------------------------------------------
 # 3. AI HRMS Portal Assistant Chatbot Agent (LangGraph + RAG Powered)
 # ----------------------------------------------------
-def run_innowell_chatbot(user_context: Dict[str, Any], user_message: str, history: List[Dict[str, str]] = None) -> str:
+def run_hrms_chatbot(user_context: Dict[str, Any], user_message: str, history: List[Dict[str, str]] = None) -> str:
     msg_lower = (user_message or "").lower().strip()
 
     if any(g == msg_lower or msg_lower.startswith(g + " ") for g in ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"]):
@@ -147,7 +147,7 @@ Current Reference Timestamp (Asia/Kolkata IST): {current_time_iso}
 User Natural Language Input: "{raw_input}"
 
 Respond ONLY in JSON format with keys:
-- "employee_name": string or null (e.g. "Kannan", "Janani", "Leninkumar", "Shanthi", "Ravi", "Teja", "Priya", "Suchi")
+- "employee_name": string or null (e.g. "Elon", "Krishna", "Seetha", "Shanthi", "Ravi", "Teja", "Priya", "Suchi")
 - "date": string (YYYY-MM-DD date format)
 - "preferred_period": string ("morning", "afternoon", "evening", "custom")
 - "duration_minutes": integer (default 30, min 20, max 120)
@@ -225,13 +225,13 @@ Respond in JSON format with keys:
     elif any(k in desc_lower for k in ["vpn", "connect", "remote access", "tunnel"]):
         ai_expl = "Disconnect VPN for 10 seconds, reconnect to primary gateway, or switch protocol to TCP fallback."
     elif any(k in desc_lower for k in ["midfit", "mindfit", "credentials", "access tool"]):
-        ai_expl = "Request routed to Kannan (Manager) and Leninkumar (Director) for instant Midfit token provisioning."
+        ai_expl = "Request routed to Elon (Manager) and Seetha (Director) for instant Midfit token provisioning."
     elif any(k in desc_lower for k in ["laptop", "login", "password", "auth", "lockout", "ad", "domain"]):
         ai_expl = "Connect laptop to corporate network and use SSPR self-service portal to reset Active Directory credentials."
     elif any(k in desc_lower for k in ["salary", "pay", "payslip", "deduction", "tax", "payment", "bank", "allowance"]):
         ai_expl = "Review itemized breakdown under Payroll tab and verify your registered bank IFSC/PAN details."
     elif any(k in desc_lower for k in ["project", "assigned", "allocation", "sprint", "manager"]):
-        ai_expl = "Manager (Kannan) and HR (Janani) notified to sync your ERP project allocation."
+        ai_expl = "Manager (Elon) and HR (Krishna) notified to sync your ERP project allocation."
     elif any(k in desc_lower for k in ["leave", "balance", "attendance", "quota"]):
         ai_expl = "Review quota in Leave tab; HR People Operations assigned to audit missing attendance punches."
     elif any(k in desc_lower for k in ["badge", "card", "door", "access", "gate", "parking"]):

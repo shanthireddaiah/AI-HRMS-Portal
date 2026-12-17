@@ -39,20 +39,20 @@ class Settings:
     DB_PORT: int = int(os.getenv("DB_PORT", "3306"))
     DB_USER: str = os.getenv("DB_USER", "root")
     DB_PASSWORD: str = os.getenv("DB_PASSWORD", "root")
-    DB_NAME: str = os.getenv("DB_NAME", "innowell_hrms")
+    DB_NAME: str = os.getenv("DB_NAME", "ai_hrms")
 
     # JWT & Authentication
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "innowell_hrms_jwt_secret_2026")
+    JWT_SECRET: str = os.getenv("JWT_SECRET", "ai_hrms_jwt_secret_2026")
     JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))
 
     # Designated Enterprise Accounts
-    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "Shanthi@innowell.com")
+    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "Shanthi@aihrms.com")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "Shanthi@123")
-    HR_EMAIL: str = os.getenv("HR_EMAIL", "Janani@innowell.com")
-    HR_PASSWORD: str = os.getenv("HR_PASSWORD", "Janani@123")
-    MANAGER_EMAIL: str = os.getenv("MANAGER_EMAIL", "Kannan@innowell.com")
-    MANAGER_PASSWORD: str = os.getenv("MANAGER_PASSWORD", "Kannan@123")
+    HR_EMAIL: str = os.getenv("HR_EMAIL", "Krishna@aihrms.com")
+    HR_PASSWORD: str = os.getenv("HR_PASSWORD", "Krishna@123")
+    MANAGER_EMAIL: str = os.getenv("MANAGER_EMAIL", "Elon@aihrms.com")
+    MANAGER_PASSWORD: str = os.getenv("MANAGER_PASSWORD", "Elon@123")
 
     # Frontend & CORS
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")

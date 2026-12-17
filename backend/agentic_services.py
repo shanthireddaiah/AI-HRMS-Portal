@@ -186,7 +186,7 @@ def create_leave_request_tool(
 ) -> Dict[str, Any]:
     user = db.query(models.User).filter(models.User.id == user_id).first()
     hr_u = db.query(models.User).filter(models.User.role == models.RoleEnum.HR).first()
-    hr_name = hr_u.name if hr_u else "Leninkumar"
+    hr_name = hr_u.name if hr_u else "Krishna"
 
     # Generate official Gemini AI corporate leave reason with HR salutation
     import ai_agent

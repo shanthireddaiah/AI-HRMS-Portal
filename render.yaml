@@ -1,7 +1,7 @@
 services:
   # 1. FastAPI Backend Web Service
   - type: web
-    name: innowell-hrms-backend
+    name: ai-hrms-backend
     env: python
     rootDir: backend
     plan: free
@@ -17,21 +17,21 @@ services:
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "480"
       - key: ADMIN_EMAIL
-        value: Shanthi@innowell.com
+        value: Shanthi@aihrms.com
       - key: ADMIN_PASSWORD
         value: Shanthi@123
       - key: HR_EMAIL
-        value: Janani@innowell.com
+        value: Krishna@aihrms.com
       - key: HR_PASSWORD
-        value: Janani@123
+        value: Krishna@123
       - key: MANAGER_EMAIL
-        value: Kannan@innowell.com
+        value: Elon@aihrms.com
       - key: MANAGER_PASSWORD
-        value: Kannan@123
+        value: Elon@123
 
   # 2. React Vite Frontend Static Site
   - type: web
-    name: innowell-hrms-frontend
+    name: ai-hrms-frontend
     env: static
     rootDir: frontend
     plan: free
@@ -45,6 +45,6 @@ services:
       - key: VITE_API_URL
         fromService:
           type: web
-          name: innowell-hrms-backend
+          name: ai-hrms-backend
           property: host
           path: /api

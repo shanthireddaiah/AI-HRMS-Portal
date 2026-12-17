@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api';
 import StatusChip from '../components/StatusChip';
-import { User, Phone, MapPin, Mail, Briefcase, Award, GraduationCap, Lock, Check } from 'lucide-react';
+import { User, Phone, Mail, Briefcase, Lock, Check } from 'lucide-react';
 
 export default function ProfileSettings() {
   const { user, refreshUser } = useAuth();
@@ -164,7 +164,7 @@ export default function ProfileSettings() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Manager</div>
-              <div style={{ fontWeight: 600 }}>{user?.manager_name || 'Kannan'}</div>
+              <div style={{ fontWeight: 600 }}>{user?.manager_name || 'Elon'}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.76rem', color: 'var(--color-secondary-text)', textTransform: 'uppercase' }}>Job Type</div>

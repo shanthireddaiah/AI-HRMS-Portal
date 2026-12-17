@@ -1,8 +1,8 @@
 # pyrefly: ignore [missing-import]
 import re
 from datetime import datetime, date, timedelta
-from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Dict, Optional
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database import get_db
 import models, schemas, auth, ai_agent, agentic_services
@@ -662,7 +662,7 @@ def chat_with_assistant(
             if m_with:
                 slots["attendee_name"] = m_with.group(1).capitalize()
             else:
-                for word in ["shanthi", "kannan", "janani", "leninkumar", "priya", "ravi", "teja", "suchi", "admin", "hr", "manager"]:
+                for word in ["shanthi", "elon", "krishna", "seetha", "priya", "ravi", "teja", "suchi", "admin", "hr", "manager"]:
                     if word in msg_lower:
                         slots["attendee_name"] = word.capitalize()
                         break
@@ -670,7 +670,7 @@ def chat_with_assistant(
         # STEP 1: Ask attendee name if missing
         if not slots.get("attendee_name"):
             return {
-                "response": "I can help you schedule a Teams meeting. Who would you like to meet with? (e.g. 'Shanthi', 'Kannan', 'Janani', 'Leninkumar', 'Priya', 'Ravi', 'Teja', or 'Suchi').",
+                "response": "I can help you schedule a Teams meeting. Who would you like to meet with? (e.g. 'Shanthi', 'Elon', 'Krishna', 'Seetha', 'Priya', 'Ravi', 'Teja', or 'Suchi').",
                 "intent": "schedule_meeting",
                 "state": {"intent": "schedule_meeting", "slots": slots}
             }
@@ -756,7 +756,7 @@ def chat_with_assistant(
                 end_time="03:30 PM",
                 duration_minutes=30,
                 status="scheduled",
-                teams_join_url=f"https://teams.microsoft.com/l/meetup-join/innowell-meeting-{current_user.id}"
+                teams_join_url=f"https://teams.microsoft.com/l/meetup-join/hrms-meeting-{current_user.id}"
             )
             db.add(mtg)
             db.commit()
@@ -811,7 +811,7 @@ def chat_with_assistant(
         "assigned_project": profile.assigned_project if profile else "AI HRMS Portal Cloud Platform"
     }
 
-    reply = ai_agent.run_innowell_chatbot(
+    reply = ai_agent.run_hrms_chatbot(
         user_context=user_context,
         user_message=payload.message,
         history=payload.conversation_history

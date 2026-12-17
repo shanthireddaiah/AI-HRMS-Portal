@@ -18,14 +18,14 @@ const getDefaultApiBase = () => {
 const API_BASE = getDefaultApiBase().replace(/\/$/, '');
 
 export function getAuthToken() {
-  return localStorage.getItem('innowell_jwt_token') || '';
+  return localStorage.getItem('hrms_jwt_token') || '';
 }
 
 export function setAuthToken(token) {
   if (token) {
-    localStorage.setItem('innowell_jwt_token', token);
+    localStorage.setItem('hrms_jwt_token', token);
   } else {
-    localStorage.removeItem('innowell_jwt_token');
+    localStorage.removeItem('hrms_jwt_token');
   }
 }
 

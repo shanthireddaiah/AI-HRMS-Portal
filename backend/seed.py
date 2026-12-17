@@ -1,8 +1,5 @@
-import sys
-from pathlib import Path
 from datetime import datetime, date, timedelta
 
-from config import settings
 from database import engine, Base, SessionLocal
 import models, auth
 
@@ -45,14 +42,15 @@ def seed_database(drop_existing=False):
 
         # 2. Seed AI HRMS Portal Leadership & Employee Accounts
         # Designated Approvers (Authorized to grant Midfit credentials & all approvals):
-        # 1. Kannan@innowell.com (Manager)
-        # 2. Leninkumar@innowell.com (HR)
-        # 3. Shanthi@innowell.com (Admin)
+        # 1. Elon@aihrms.com (Manager)
+        # 2. Seetha@aihrms.com (Director)
+        # 3. Krishna@aihrms.com (HR)
+        # 4. Shanthi@aihrms.com (Admin)
         # Employees: Ravi, Teja, Priya, Suchi
         users_data = [
             {
                 "name": "Shanthireddaiah Nimmakayala",
-                "email": "Shanthi@innowell.com",
+                "email": "Shanthi@aihrms.com",
                 "password": "Shanthi@123",
                 "role": models.RoleEnum.ADMIN,
                 "phone": "+91 80 6657 1001",
@@ -62,9 +60,9 @@ def seed_database(drop_existing=False):
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
             {
-                "name": "Leninkumar",
-                "email": "Leninkumar@innowell.com",
-                "password": "Lenin@123",
+                "name": "Seetha",
+                "email": "Seetha@aihrms.com",
+                "password": "Seetha@123",
                 "role": models.RoleEnum.DIRECTOR,
                 "phone": "+91 80 6657 1000",
                 "address": "AI HRMS Portal Global HQ, Bengaluru, India",
@@ -73,9 +71,9 @@ def seed_database(drop_existing=False):
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
             {
-                "name": "Janani",
-                "email": "Janani@innowell.com",
-                "password": "Janani@123",
+                "name": "Krishna",
+                "email": "Krishna@aihrms.com",
+                "password": "Krishna@123",
                 "role": models.RoleEnum.HR,
                 "phone": "+91 80 6657 1005",
                 "address": "AI HRMS Portal Tech Park, Bengaluru, India",
@@ -84,9 +82,9 @@ def seed_database(drop_existing=False):
                 "type": models.EmploymentTypeEnum.FULL_TIME
             },
             {
-                "name": "Kannan",
-                "email": "Kannan@innowell.com",
-                "password": "Kannan@123",
+                "name": "Elon",
+                "email": "Elon@aihrms.com",
+                "password": "Elon@123",
                 "role": models.RoleEnum.MANAGER,
                 "phone": "+91 80 6657 1002",
                 "address": "AI HRMS Portal Innovation Campus, Bengaluru",
@@ -96,7 +94,7 @@ def seed_database(drop_existing=False):
             },
             {
                 "name": "Ravi Kumar",
-                "email": "ravi@innowell.com",
+                "email": "ravi@aihrms.com",
                 "password": "Employee123!",
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11001",
@@ -107,7 +105,7 @@ def seed_database(drop_existing=False):
             },
             {
                 "name": "Teja Reddy",
-                "email": "teja@innowell.com",
+                "email": "teja@aihrms.com",
                 "password": "Employee123!",
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11002",
@@ -118,7 +116,7 @@ def seed_database(drop_existing=False):
             },
             {
                 "name": "Priya Sharma",
-                "email": "priya@innowell.com",
+                "email": "priya@aihrms.com",
                 "password": "Employee123!",
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11003",
@@ -129,7 +127,7 @@ def seed_database(drop_existing=False):
             },
             {
                 "name": "Suchitra Suchi",
-                "email": "suchi@innowell.com",
+                "email": "suchi@aihrms.com",
                 "password": "Employee123!",
                 "role": models.RoleEnum.EMPLOYEE,
                 "phone": "+91 98765 11004",
@@ -184,10 +182,10 @@ def seed_database(drop_existing=False):
                     db.commit()
             created_users[udata["email"].lower()] = u
 
-        # Link Manager (Kannan) to Employees
-        mgr = created_users.get("kannan@innowell.com")
+        # Link Manager (Elon) to Employees
+        mgr = created_users.get("elon@aihrms.com")
         if mgr:
-            for emp_email in ["ravi@innowell.com", "teja@innowell.com", "priya@innowell.com", "suchi@innowell.com"]:
+            for emp_email in ["ravi@aihrms.com", "teja@aihrms.com", "priya@aihrms.com", "suchi@aihrms.com"]:
                 emp_u = created_users.get(emp_email)
                 if emp_u:
                     p = db.query(models.EmployeeProfile).filter(models.EmployeeProfile.user_id == emp_u.id).first()
@@ -215,10 +213,11 @@ def seed_database(drop_existing=False):
         db.commit()
 
         # 4. Seed Sample Leave Requests
-        emp_u = created_users.get("ravi@innowell.com")
+        emp_u = created_users.get("ravi@aihrms.com")
         sl_type = db.query(models.LeaveType).filter(models.LeaveType.code == "SL").first()
         gl_type = db.query(models.LeaveType).filter(models.LeaveType.code == "GL").first()
-        hr_u = created_users.get("leninkumar@innowell.com")
+        hr_u = created_users.get("krishna@aihrms.com")
+        director_u = created_users.get("seetha@aihrms.com")
 
         if emp_u and gl_type:
             req1 = db.query(models.LeaveRequest).filter(models.LeaveRequest.user_id == emp_u.id).first()
@@ -230,7 +229,7 @@ def seed_database(drop_existing=False):
                     start_date=date.today() + timedelta(days=5),
                     end_date=date.today() + timedelta(days=6),
                     status=models.LeaveStatusEnum.APPROVED,
-                    ai_drafted_reason="Hi Leninkumar, Requesting 2 day(s) for Sick Leave. Project deliverables and handovers synchronized with team.",
+                    ai_drafted_reason="Hi Krishna, Requesting 2 day(s) for Sick Leave. Project deliverables and handovers synchronized with team.",
                     hr_reason="Approved. Ensure code reviews are completed prior to proceeding.",
                     reviewed_by=hr_u.id if hr_u else None
                 )
@@ -241,7 +240,7 @@ def seed_database(drop_existing=False):
                     start_date=date.today() + timedelta(days=12),
                     end_date=date.today() + timedelta(days=12),
                     status=models.LeaveStatusEnum.PENDING,
-                    ai_drafted_reason="Hi Leninkumar, Requesting 1 day(s) for General Leave for personal wellness. Sprint coverage arranged with Teja.",
+                    ai_drafted_reason="Hi Krishna, Requesting 1 day(s) for General Leave for personal wellness. Sprint coverage arranged with Teja.",
                     hr_reason=None
                 )
                 db.add_all([r1, r2])
@@ -255,11 +254,11 @@ def seed_database(drop_existing=False):
                 mtg1 = models.Meeting(
                     title="AI HRMS Portal Architecture & AI Platform Sync",
                     subject="AI HRMS Portal Architecture & AI Platform Sync",
-                    raw_input_text="Meet with Kannan on Tuesday 2 PM for 30 mins",
+                    raw_input_text="Meet with Elon on Tuesday 2 PM for 30 mins",
                     parsed_datetime=datetime.combine(target_d, datetime.strptime("14:00", "%H:%M").time()),
                     organizer_id=emp_u.id,
                     attendee_id=mgr.id if mgr else emp_u.id,
-                    attendee_email="Kannan@innowell.com",
+                    attendee_email="Elon@aihrms.com",
                     date=target_d,
                     start_time="02:00 PM",
                     end_time="02:30 PM",
@@ -267,8 +266,8 @@ def seed_database(drop_existing=False):
                     timezone="Asia/Kolkata",
                     status="scheduled",
                     meeting_provider="Microsoft Teams",
-                    teams_join_url="https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo_architecture%40thread.v2/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d",
-                    graph_event_id="graph-event-innowell-001"
+                    teams_join_url="https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo_architecture%40thread.v2/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d",
+                    graph_event_id="graph-event-hrms-001"
                 )
                 mtg2 = models.Meeting(
                     title="Q3 Mobility Platform Sprint Review",
@@ -276,8 +275,8 @@ def seed_database(drop_existing=False):
                     raw_input_text="Sprint review on Friday 10 AM",
                     parsed_datetime=datetime.combine(target_d + timedelta(days=3), datetime.strptime("10:00", "%H:%M").time()),
                     organizer_id=emp_u.id,
-                    attendee_id=hr_u.id if hr_u else emp_u.id,
-                    attendee_email="Leninkumar@innowell.com",
+                    attendee_id=director_u.id if director_u else (hr_u.id if hr_u else emp_u.id),
+                    attendee_email="Seetha@aihrms.com",
                     date=target_d + timedelta(days=3),
                     start_time="10:00 AM",
                     end_time="11:00 AM",
@@ -285,8 +284,8 @@ def seed_database(drop_existing=False):
                     timezone="Asia/Kolkata",
                     status="scheduled",
                     meeting_provider="Microsoft Teams",
-                    teams_join_url="https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo_sprint%40thread.v2/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d",
-                    graph_event_id="graph-event-innowell-002"
+                    teams_join_url="https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo_sprint%40thread.v2/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d",
+                    graph_event_id="graph-event-hrms-002"
                 )
                 db.add_all([mtg1, mtg2])
                 db.commit()
@@ -301,8 +300,8 @@ def seed_database(drop_existing=False):
                     severity=models.TicketSeverityEnum.HIGH,
                     description="Requesting Midfit platform access credentials and enterprise environment tokens for automated testing.",
                     ai_summary="Midfit tool access and credentials provisioning request.",
-                    ai_explanation="AI Diagnosis: Midfit credentials authorization request. Authorized Approvers: Kannan (Manager), Leninkumar (HR), or Shanthi (Admin). Recommended Action: 1. Verify user role & project assignment. 2. Issue Midfit developer credentials token.",
-                    resolution_remarks="Midfit developer credentials provisioned and sent securely to user by Kannan.",
+                    ai_explanation="AI Diagnosis: Midfit credentials authorization request. Authorized Approvers: Elon (Manager), Krishna (HR), Seetha (Director), or Shanthi (Admin). Recommended Action: 1. Verify user role & project assignment. 2. Issue Midfit developer credentials token.",
+                    resolution_remarks="Midfit developer credentials provisioned and sent securely to user by Elon.",
                     status=models.TicketStatusEnum.RESOLVED,
                     assigned_to=mgr.id if mgr else None
                 )
@@ -380,7 +379,7 @@ def seed_database(drop_existing=False):
 
         # 10. Seed Enterprise Recruitment Job Postings & Candidates (Idempotent)
         if db.query(models.JobPosting).count() == 0:
-            admin_u = created_users.get("shanthi@innowell.com")
+            admin_u = created_users.get("shanthi@aihrms.com")
             j1 = models.JobPosting(
                 title="Senior GenAI & LangGraph Engineer",
                 department="Artificial Intelligence",
@@ -468,8 +467,8 @@ def seed_database(drop_existing=False):
 
         # 11. Seed Performance OKRs & Appraisals (Idempotent)
         if db.query(models.PerformanceReview).count() == 0 and emp_u:
-            teja_u = created_users.get("teja@innowell.com")
-            priya_u = created_users.get("priya@innowell.com")
+            teja_u = created_users.get("teja@aihrms.com")
+            priya_u = created_users.get("priya@aihrms.com")
             reviews_seed = [
                 models.PerformanceReview(
                     user_id=emp_u.id,
@@ -521,7 +520,7 @@ def seed_database(drop_existing=False):
         if db.query(models.HRDocument).count() == 0:
             from ai.rag_engine import index_document_sections
 
-            janani_u = created_users.get("janani@innowell.com")
+            krishna_u = created_users.get("krishna@aihrms.com")
             seed_docs = [
                 {
                     "title": "AI HRMS Portal Leave & Holiday Policy 2026",
@@ -533,8 +532,8 @@ def seed_database(drop_existing=False):
                         "Maternity Leave (ML) provides 90 days of paid leave per statutory policy. Leave Without Pay (LWP) requires manager approval.\n\n"
                         "2. Weekly & Company Offs: Every Sunday is a weekly off. Every 2nd Saturday and 4th Saturday of the month are official company offs. "
                         "Leave requests falling exclusively on weekends or gazetted holidays do not consume leave quota.\n\n"
-                        "3. Approval Workflow: Employees submit leave via the Agentic Leave portal. Managers (Kannan) or HR Specialists (Janani) "
-                        "and Directors (Leninkumar) review requests within 24 business hours."
+                        "3. Approval Workflow: Employees submit leave via the Agentic Leave portal. Managers (Elon) or HR Specialists (Krishna) "
+                        "and Directors (Seetha) review requests within 24 business hours."
                     ),
                 },
                 {
@@ -545,7 +544,7 @@ def seed_database(drop_existing=False):
                         "1. Hybrid Work Policy: AI HRMS Portal operates a flexible hybrid model with core collaboration hours from 10:00 AM to 4:00 PM IST. "
                         "Employees must log daily attendance via portal sign-in and clock-out.\n\n"
                         "2. IT Security & VPN Access: All internal repositories and build clusters require GlobalProtect VPN and MFA. "
-                        "Midfit platform tokens and software licenses are provisioned via the Ticket Support Desk and approved by Kannan, Janani, Leninkumar, or Shanthi.\n\n"
+                        "Midfit platform tokens and software licenses are provisioned via the Ticket Support Desk and approved by Elon, Krishna, Seetha, or Shanthi.\n\n"
                         "3. Data Privacy: Payroll and attendance records enforce strict row-level isolation so employees can only view their own compensation data."
                     ),
                 },
@@ -571,7 +570,7 @@ def seed_database(drop_existing=False):
                     content_text=d_item["content"],
                     chunk_count=0,
                     is_indexed=False,
-                    uploaded_by=janani_u.id if janani_u else None,
+                    uploaded_by=krishna_u.id if krishna_u else None,
                 )
                 db.add(doc_obj)
                 db.commit()
@@ -589,7 +588,7 @@ def seed_database(drop_existing=False):
 
         # 13. Seed Enterprise Announcements & Notifications (Idempotent)
         if db.query(models.Notification).count() == 0:
-            janani_u = created_users.get("janani@innowell.com")
+            krishna_u = created_users.get("krishna@aihrms.com")
             db.add_all([
                 models.Notification(
                     user_id=None,
@@ -598,7 +597,7 @@ def seed_database(drop_existing=False):
                     category="announcement",
                     priority="info",
                     link_tab="documents",
-                    created_by=janani_u.id if janani_u else None,
+                    created_by=krishna_u.id if krishna_u else None,
                 ),
                 models.Notification(
                     user_id=None,
@@ -607,7 +606,7 @@ def seed_database(drop_existing=False):
                     category="performance",
                     priority="warning",
                     link_tab="performance",
-                    created_by=janani_u.id if janani_u else None,
+                    created_by=krishna_u.id if krishna_u else None,
                 ),
             ])
             db.commit()
@@ -615,15 +614,15 @@ def seed_database(drop_existing=False):
         print("\n" + "="*75)
         print(" [SEED COMPLETE] Successfully seeded AI HRMS Portal database!")
         print(" Authorized Approvers (Can grant Midfit & tool credentials):")
-        print(" 1. Admin Approver:   Shanthi@innowell.com    | Password: Shanthi@123")
-        print(" 2. HR Approvers:     Janani@innowell.com     | Password: Janani@123")
-        print("                      Leninkumar@innowell.com | Password: Lenin@123")
-        print(" 3. Manager Approver: Kannan@innowell.com     | Password: Kannan@123")
+        print(" 1. Admin Approver:   Shanthi@aihrms.com    | Password: Shanthi@123")
+        print(" 2. HR Approver:      Krishna@aihrms.com    | Password: Krishna@123")
+        print(" 3. Director:         Seetha@aihrms.com     | Password: Seetha@123")
+        print(" 4. Manager Approver: Elon@aihrms.com       | Password: Elon@123")
         print("\n Demo Employees (Password: Employee123!):")
-        print(" - Ravi:  ravi@innowell.com")
-        print(" - Teja:  teja@innowell.com")
-        print(" - Priya: priya@innowell.com")
-        print(" - Suchi: suchi@innowell.com")
+        print(" - Ravi:  ravi@aihrms.com")
+        print(" - Teja:  teja@aihrms.com")
+        print(" - Priya: priya@aihrms.com")
+        print(" - Suchi: suchi@aihrms.com")
         print("="*75 + "\n")
 
     except Exception as e:

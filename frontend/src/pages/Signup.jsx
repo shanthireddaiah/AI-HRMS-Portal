@@ -33,7 +33,7 @@ export default function Signup({ onSwitchToLogin }) {
       <div className="auth-brand-panel">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '36px' }}>
-            <div className="innowell-logo-badge" style={{ width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
+            <div className="hrms-logo-badge" style={{ width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
             <div>
               <div style={{ fontWeight: 700, fontSize: '1.15rem' }}>AI HRMS Portal</div>
               <div style={{ fontSize: '0.78rem', opacity: 0.78, textTransform: 'uppercase' }}>Employee Onboarding</div>
@@ -54,7 +54,7 @@ export default function Signup({ onSwitchToLogin }) {
       <div className="auth-form-panel">
         <div className="card" style={{ width: '100%', maxWidth: '440px', padding: '32px', boxShadow: 'var(--shadow-lg)' }}>
           <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-            <div className="innowell-logo-badge" style={{ margin: '0 auto 12px auto', width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
+            <div className="hrms-logo-badge" style={{ margin: '0 auto 12px auto', width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--color-heading)' }}>Create Account</h2>
             <p style={{ fontSize: '0.84rem', color: 'var(--color-secondary-text)', marginTop: '4px' }}>
               Sign up with your work email address
@@ -88,7 +88,7 @@ export default function Signup({ onSwitchToLogin }) {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="name@innowell.com"
+                placeholder="name@aihrms.com"
               />
             </div>
 

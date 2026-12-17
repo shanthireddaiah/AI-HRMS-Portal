@@ -6,7 +6,7 @@ import DurationSelector from '../components/DurationSelector';
 import TimeSlotSelector from '../components/TimeSlotSelector';
 import MeetingConfirmationModal from '../components/MeetingConfirmationModal';
 import MeetingSuccessCard from '../components/MeetingSuccessCard';
-import { Sparkles, Calendar, Clock, Video, CheckCircle, XCircle, Trash2, ExternalLink, ShieldCheck, RefreshCw, Mic, MicOff, VideoOff, PhoneOff, Users, Monitor, Copy, Check } from 'lucide-react';
+import { Sparkles, Calendar, Video, XCircle, Trash2, ExternalLink, ShieldCheck, RefreshCw, Mic, MicOff, VideoOff, PhoneOff, Users, Monitor } from 'lucide-react';
 
 export default function MeetingScheduler() {
   // Form & Selection State
@@ -394,7 +394,7 @@ export default function MeetingScheduler() {
               ) : (
                 meetings.map((m) => {
                   const isCancelled = m.status === 'cancelled';
-                  const teamsUrl = m.teams_join_url || `https://teams.microsoft.com/l/meetup-join/19-meeting-${m.id}@thread.v2/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d`;
+                  const teamsUrl = m.teams_join_url || `https://teams.microsoft.com/l/meetup-join/19-meeting-${m.id}@thread.v2/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d`;
                   return (
                     <tr key={m.id}>
                       <td>
@@ -615,7 +615,7 @@ export default function MeetingScheduler() {
                 <span style={{ marginLeft: '16px' }}><strong>Passcode:</strong> <code style={{ color: '#34D399', backgroundColor: '#0F172A', padding: '2px 6px', borderRadius: '4px' }}>{activeMeetingRoom.passcode || `8Fk${((activeMeetingRoom.id || 1) * 17) % 80 + 10}p`}</code></span>
               </div>
               <a
-                href={activeMeetingRoom.teams_join_url || `https://teams.microsoft.com/l/meetup-join/19-meeting-${activeMeetingRoom.id}@thread.v2/0?context=%7b%22Tid%22%3a%22innowell-hrms-tenant%22%7d`}
+                href={activeMeetingRoom.teams_join_url || `https://teams.microsoft.com/l/meetup-join/19-meeting-${activeMeetingRoom.id}@thread.v2/0?context=%7b%22Tid%22%3a%22ai-hrms-tenant%22%7d`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: '#60A5FA', textDecoration: 'underline', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '4px' }}

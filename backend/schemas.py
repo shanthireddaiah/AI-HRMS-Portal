@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional, List, Any
+from typing import Optional, List
 from datetime import datetime, date as PyDate
 from models import RoleEnum, EmploymentTypeEnum, LeaveStatusEnum, TicketStatusEnum, TicketSeverityEnum
 

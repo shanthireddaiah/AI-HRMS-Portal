@@ -38,7 +38,7 @@ export default function Login({ onSwitchToSignup, onSwitchToForgot }) {
       <div className="auth-brand-panel">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '36px' }}>
-            <div className="innowell-logo-badge" style={{ width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
+            <div className="hrms-logo-badge" style={{ width: '44px', height: '44px', fontSize: '1.05rem' }}>AI</div>
             <div>
               <div style={{ fontWeight: 700, fontSize: '1.15rem' }}>AI HRMS Portal</div>
               <div style={{ fontSize: '0.78rem', opacity: 0.78, letterSpacing: '0.6px', textTransform: 'uppercase' }}>
@@ -87,7 +87,7 @@ export default function Login({ onSwitchToSignup, onSwitchToForgot }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
             <div>
               <div className="d-flex align-items-center gap-2 mb-2">
-                <div className="innowell-logo-badge" style={{ width: '36px', height: '36px', fontSize: '0.88rem' }}>AI</div>
+                <div className="hrms-logo-badge" style={{ width: '36px', height: '36px', fontSize: '0.88rem' }}>AI</div>
                 <span style={{ fontWeight: 700, fontSize: '1.15rem', color: 'var(--color-heading)' }}>Sign in</span>
               </div>
               <p style={{ fontSize: '0.85rem', color: 'var(--color-secondary-text)', margin: 0 }}>
@@ -125,7 +125,7 @@ export default function Login({ onSwitchToSignup, onSwitchToForgot }) {
                   style={{ paddingRight: '40px' }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@innowell.com"
+                  placeholder="name@aihrms.com"
                 />
                 <button
                   type="button"
@@ -202,16 +202,16 @@ export default function Login({ onSwitchToSignup, onSwitchToForgot }) {
               <span>Quick Demo Logins:</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Shanthi@innowell.com', 'Shanthi@123')}>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Shanthi@aihrms.com', 'Shanthi@123')}>
                 Admin
               </button>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Janani@innowell.com', 'Janani@123')}>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Krishna@aihrms.com', 'Krishna@123')}>
                 HR Specialist
               </button>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Kannan@innowell.com', 'Kannan@123')}>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('Elon@aihrms.com', 'Elon@123')}>
                 Manager
               </button>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('ravi@innowell.com', 'Employee123!')}>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 9px' }} onClick={() => quickFill('ravi@aihrms.com', 'Employee123!')}>
                 Employee
               </button>
             </div>

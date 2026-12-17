@@ -4,7 +4,7 @@ import { useAuth } from './context/AuthContext';
 import { apiFetch } from './api';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import InnowellChatbot from './components/InnowellChatbot';
+import HrmsChatbot from './components/HrmsChatbot';
 
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -51,7 +51,7 @@ export default function App() {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-shell-bg)', color: 'var(--color-secondary-text)' }}>
         <div style={{ textAlign: 'center' }}>
-          <div className="innowell-logo-badge" style={{ margin: '0 auto 16px auto', width: '56px', height: '56px', fontSize: '1.3rem' }}>AI</div>
+          <div className="hrms-logo-badge" style={{ margin: '0 auto 16px auto', width: '56px', height: '56px', fontSize: '1.3rem' }}>AI</div>
           <div style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--color-heading)' }}>Loading AI HRMS Portal...</div>
         </div>
       </div>
@@ -130,7 +130,7 @@ export default function App() {
         </main>
       </div>
 
-      <InnowellChatbot isOpen={chatbotOpen} onClose={() => setChatbotOpen(false)} />
+      <HrmsChatbot isOpen={chatbotOpen} onClose={() => setChatbotOpen(false)} />
 
       <button
         className="chatbot-fab"
